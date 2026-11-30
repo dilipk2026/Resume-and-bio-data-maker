@@ -276,6 +276,11 @@ body {
   gap: 0.8rem;
 }
 
+.editor-pane > *,
+.mode-form > * {
+  flex-shrink: 0;
+}
+
 .control-card,
 .editor-section {
   background: var(--bg-panel);
@@ -444,24 +449,54 @@ details[open] > summary .chevron {
   border-top: 1px solid #f1f5f9;
 }
 
-/* Photo Uploader */
-.photo-uploader {
-  padding: 0.25rem 0.95rem 0.95rem;
+/* Photo Uploader & Dropzone */
+.photo-dropzone {
+  margin-top: 0.45rem;
+  border: 1.5px dashed #94a3b8;
+  border-radius: 10px;
+  background: var(--bg-muted);
+  padding: 0.8rem;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  text-align: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.photo-dropzone:hover,
+.photo-dropzone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.photo-drop-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.photo-drop-text strong {
+  font-size: 0.8rem;
+  color: var(--text-main);
+}
+
+.photo-drop-text span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 .photo-preview-box {
-  width: 62px;
-  height: 62px;
+  width: 66px;
+  height: 66px;
   border-radius: 10px;
-  background: var(--bg-app);
-  border: 1.5px dashed #cbd5e1;
+  background: #fff;
+  border: 1.5px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -477,20 +512,36 @@ details[open] > summary .chevron {
   flex-wrap: wrap;
   gap: 0.45rem;
   align-items: center;
+  justify-content: center;
+}
+
+.photo-url-row {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  align-items: center;
+}
+
+.photo-url-row input {
+  flex: 1;
+}
+
+.photo-url-row .btn {
+  flex-shrink: 0;
 }
 
 .photo-shape-select {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   font-size: 0.74rem;
   color: var(--text-muted);
-  width: 100%;
+  margin-top: 0.55rem;
 }
 
 .photo-shape-select select {
   width: auto;
-  padding: 0.22rem 0.45rem;
+  padding: 0.24rem 0.5rem;
   font-size: 0.74rem;
 }
 
@@ -654,6 +705,62 @@ textarea {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--border);
+}
+
+.preview-page-status {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.preview-page-status.overflow {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.a4-page-break {
+  position: absolute;
+  top: 297mm;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed #f59e0b;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.a4-page-break span {
+  position: absolute;
+  right: 8px;
+  top: -11px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+}
+
+.resume-header.photo-left,
+.biodata-hero.photo-left {
+  flex-direction: row-reverse;
+}
+
+.resume-two-col.photo-right {
+  grid-template-columns: 1fr 68mm;
+}
+
+.resume-two-col.photo-right .resume-sidebar {
+  order: 2;
+}
+
+.resume-two-col.photo-right .resume-main {
+  order: 1;
 }
 
 .zoom-controls {

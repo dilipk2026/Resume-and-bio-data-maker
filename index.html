@@ -11,6 +11,7 @@
     rel="stylesheet"
   />
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -65,14 +66,27 @@
         <i data-lucide="rotate-ccw"></i>
         <span>Reset</span>
       </button>
+      <button type="button" id="btnExportJson" class="btn btn-ghost" title="Backup profile as JSON">
+        <i data-lucide="file-json"></i>
+        <span>Save JSON</span>
+      </button>
+      <button type="button" id="btnImportJson" class="btn btn-ghost" title="Load profile from JSON">
+        <i data-lucide="folder-open"></i>
+        <span>Load JSON</span>
+      </button>
+      <input type="file" id="jsonInput" accept=".json,application/json" style="display: none;" />
       <div class="divider-v"></div>
       <button type="button" id="btnExportDoc" class="btn btn-secondary" title="Download as Microsoft Word (.doc)">
         <i data-lucide="file-text"></i>
         <span>Export DOC</span>
       </button>
-      <button type="button" id="btnExportPdf" class="btn btn-primary" title="Save or Print as A4 PDF">
+      <button type="button" id="btnPrintPdf" class="btn btn-secondary" title="Print or Save Vector PDF">
+        <i data-lucide="printer"></i>
+        <span>Print</span>
+      </button>
+      <button type="button" id="btnExportPdf" class="btn btn-primary" title="Direct 1-Click PDF Download">
         <i data-lucide="download"></i>
-        <span>Export PDF</span>
+        <span>Download PDF</span>
       </button>
     </div>
   </header>
@@ -117,7 +131,7 @@
           <label class="toggle-label">
             <input type="checkbox" id="togglePhoto" checked />
             <span class="toggle-slider"></span>
-            <span>Include Profile Photograph</span>
+            <span>Include Profile Photo (Optional)</span>
           </label>
         </div>
 
@@ -129,35 +143,53 @@
       </section>
 
       <!-- Photo Upload Card -->
-      <section class="editor-section" id="photoSection">
-        <div class="section-header">
-          <h2><i data-lucide="camera"></i> Profile Photograph</h2>
-        </div>
-        <div class="photo-uploader">
-          <div class="photo-preview-box" id="editorPhotoPreview">
-            <span>👤</span>
-          </div>
-          <div class="photo-controls">
-            <label class="btn btn-secondary btn-sm upload-btn">
-              <i data-lucide="upload"></i>
-              <span>Upload Photo</span>
-              <input type="file" id="photoInput" accept="image/*" hidden />
-            </label>
-            <button type="button" id="btnRemovePhoto" class="btn btn-ghost btn-sm">
-              <i data-lucide="trash-2"></i>
-              <span>Remove</span>
-            </button>
-            <div class="photo-shape-select">
-              <label for="photoShape">Frame:</label>
-              <select id="photoShape">
-                <option value="rounded">Executive Rounded</option>
-                <option value="circle">Circular</option>
-                <option value="portrait">Classic Portrait (3:4)</option>
-              </select>
+      <details class="editor-section" id="photoSection" open>
+        <summary class="section-header">
+          <h2><i data-lucide="camera"></i> Add Profile Photo (Optional)</h2>
+          <i data-lucide="chevron-down" class="chevron"></i>
+        </summary>
+        <div class="section-body">
+          <div class="photo-dropzone" id="photoDropzone" title="Drag & drop an image here or click to browse">
+            <div class="photo-preview-box" id="editorPhotoPreview">
+              <span>👤</span>
             </div>
+            <div class="photo-drop-text">
+              <strong>Drag &amp; drop photo here</strong>
+              <span>PNG, JPG, WEBP — or click to browse</span>
+            </div>
+            <div class="photo-controls">
+              <button type="button" id="btnUploadPhoto" class="btn btn-secondary btn-sm upload-btn">
+                <i data-lucide="upload"></i>
+                <span>Upload Photo</span>
+              </button>
+              <button type="button" id="btnRemovePhoto" class="btn btn-ghost btn-sm">
+                <i data-lucide="trash-2"></i>
+                <span>Remove</span>
+              </button>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" style="display: none;" />
+          </div>
+
+          <div class="photo-url-row">
+            <input type="text" id="photoUrlInput" placeholder="Or paste image link (https://...)" />
+            <button type="button" id="btnApplyPhotoUrl" class="btn btn-secondary btn-sm">Use Link</button>
+          </div>
+
+          <div class="photo-shape-select">
+            <label for="photoShape">Frame:</label>
+            <select id="photoShape">
+              <option value="rounded">Executive Rounded</option>
+              <option value="circle">Circular</option>
+              <option value="portrait">Classic Portrait (3:4)</option>
+            </select>
+            <label for="photoPosition" style="margin-left: 0.45rem;">Position:</label>
+            <select id="photoPosition">
+              <option value="right">Right</option>
+              <option value="left">Left</option>
+            </select>
           </div>
         </div>
-      </section>
+      </details>
 
       <!-- RESUME FORM -->
       <form id="resumeForm" class="mode-form active" autocomplete="off">
@@ -405,13 +437,16 @@
               <label>Mother's Occupation</label>
               <input type="text" data-b="motherOcc" placeholder="Homemaker" />
             </div>
-            <div class="field">
-              <label>Siblings</label>
-              <input type="text" data-b="siblings" placeholder="1 Younger Brother (Software Engineer)" />
-            </div>
-            <div class="field">
+            <div class="field span-2">
               <label>Family Type &amp; Native Place</label>
               <input type="text" data-b="familyType" placeholder="Nuclear | Jaipur, Rajasthan" />
+            </div>
+            <div class="field span-2">
+              <label>Siblings Details (Brothers &amp; Sisters)</label>
+              <div id="siblingsList" class="repeatable-list"></div>
+              <button type="button" class="btn btn-dashed add-sibling-btn" id="btnAddSibling">
+                <i data-lucide="plus"></i> Add Sibling
+              </button>
             </div>
           </div>
         </details>
@@ -462,6 +497,7 @@
         <div class="preview-meta">
           <span class="preview-badge" id="previewBadge">Professional Resume Preview</span>
           <span class="preview-spec">A4 • 210 × 297 mm</span>
+          <span class="preview-page-status" id="pageStatusBadge">1 Page</span>
         </div>
         <div class="zoom-controls">
           <button type="button" id="zoomOut" class="btn-icon" title="Zoom out">−</button>

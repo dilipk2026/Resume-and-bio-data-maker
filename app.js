@@ -148,7 +148,14 @@
     fatherOcc: 'Retired Chief Bank Manager (SBI)',
     motherName: 'Mrs. Sunita Verma',
     motherOcc: 'Homemaker',
-    siblings: '1 Younger Brother (Software Engineer at Microsoft)',
+    siblingsList: [
+      {
+        relation: 'Younger Brother',
+        name: 'Rohan Verma',
+        maritalStatus: 'Unmarried',
+        details: 'Software Engineer at Microsoft, Bengaluru',
+      },
+    ],
     familyType: 'Nuclear, Moderate Values | Native: Jaipur',
     partnerPref:
       'Seeking a well-educated, compassionate, and family-oriented partner (aged 28–32) with a progressive mindset and an established career.',
@@ -201,7 +208,7 @@
     fatherOcc: '',
     motherName: '',
     motherOcc: '',
-    siblings: '',
+    siblingsList: [],
     familyType: '',
     partnerPref: '',
     contactPerson: '',
@@ -221,9 +228,11 @@
   const iconStyleSelect = document.getElementById('iconStyleSelect');
   const togglePhoto = document.getElementById('togglePhoto');
   const photoShape = document.getElementById('photoShape');
+  const photoPosition = document.getElementById('photoPosition');
   const photoInput = document.getElementById('photoInput');
   const editorPhotoPreview = document.getElementById('editorPhotoPreview');
   const previewBadge = document.getElementById('previewBadge');
+  const pageStatusBadge = document.getElementById('pageStatusBadge');
   const emojiChips = document.getElementById('emojiChips');
   const toastEl = document.getElementById('toast');
 
@@ -240,12 +249,25 @@
       theme: { resume: 'theme-navy', biodata: 'theme-royal' },
       font: 'sans',
       iconStyle: 'svg',
-      showPhoto: true,
+      showPhoto: { resume: true, biodata: true },
       photoShape: 'rounded',
+      photoPosition: 'right',
       photoData: '',
       resume: structuredClone(SAMPLE_RESUME),
       biodata: structuredClone(SAMPLE_BIODATA),
     };
+  }
+
+  function isPhotoEnabled() {
+    if (typeof state.showPhoto === 'boolean') return state.showPhoto;
+    return state.showPhoto?.[state.mode] !== false;
+  }
+
+  function setPhotoEnabled(val) {
+    if (typeof state.showPhoto !== 'object' || state.showPhoto === null) {
+      state.showPhoto = { resume: Boolean(state.showPhoto), biodata: Boolean(state.showPhoto) };
+    }
+    state.showPhoto[state.mode] = val;
   }
 
   function saveState() {
@@ -321,12 +343,25 @@
     renderRepeatableList('experience', state.resume.experience);
     renderRepeatableList('education', state.resume.education);
     renderRepeatableList('project', state.resume.projects);
+    renderSiblingsList(state.biodata.siblingsList || []);
 
     fontSelect.value = state.font;
     iconStyleSelect.value = state.iconStyle;
-    togglePhoto.checked = state.showPhoto;
-    photoShape.value = state.photoShape;
+    togglePhoto.checked = isPhotoEnabled();
+    photoShape.value = state.photoShape || 'rounded';
+    if (photoPosition) photoPosition.value = state.photoPosition || 'right';
+    if (photoUrlInput) {
+      photoUrlInput.value = /^https?:\/\//i.test(state.photoData || '') ? state.photoData : '';
+    }
+    updatePhotoSectionVisibility();
     updateEditorPhotoPreview();
+  }
+
+  function updatePhotoSectionVisibility() {
+    const photoSection = document.getElementById('photoSection');
+    if (photoSection) {
+      photoSection.style.opacity = isPhotoEnabled() ? '1' : '0.65';
+    }
   }
 
   function updateEditorPhotoPreview() {
@@ -353,6 +388,8 @@
 
     populateSelects();
     populateEmojiBar();
+    togglePhoto.checked = isPhotoEnabled();
+    updatePhotoSectionVisibility();
     updateEditorPhotoPreview();
     saveState();
     renderPreview();
@@ -421,6 +458,74 @@
       .join('');
   }
 
+  function renderSiblingsList(items) {
+    const container = document.getElementById('siblingsList');
+    if (!container) return;
+    container.innerHTML = items
+      .map((item, idx) => {
+        const moveControls = `
+          <div class="repeat-actions">
+            ${idx > 0 ? `<button type="button" class="btn-move-item" data-sib-move="-1" data-idx="${idx}" title="Move up">↑</button>` : ''}
+            ${idx < items.length - 1 ? `<button type="button" class="btn-move-item" data-sib-move="1" data-idx="${idx}" title="Move down">↓</button>` : ''}
+            <button type="button" class="btn-remove-item" data-sib-remove="${idx}">Remove</button>
+          </div>`;
+        return `
+          <div class="repeat-card" data-sib-idx="${idx}">
+            <div class="repeat-card-head">
+              <span>Sibling #${idx + 1}</span>
+              ${moveControls}
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Relation</label>
+                <select data-sib-field="relation">
+                  ${['Elder Brother', 'Younger Brother', 'Elder Sister', 'Younger Sister']
+                    .map((opt) => `<option value="${opt}" ${item.relation === opt ? 'selected' : ''}>${opt}</option>`)
+                    .join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Marital Status</label>
+                <select data-sib-field="maritalStatus">
+                  ${['Unmarried', 'Married']
+                    .map((opt) => `<option value="${opt}" ${item.maritalStatus === opt ? 'selected' : ''}>${opt}</option>`)
+                    .join('')}
+                </select>
+              </div>
+              <div class="field span-2">
+                <label>Name</label>
+                <input type="text" data-sib-field="name" value="${escapeHtml(item.name)}" placeholder="e.g., Rohan Verma" />
+              </div>
+              <div class="field span-2">
+                <label>Education / Occupation / Details</label>
+                <input type="text" data-sib-field="details" value="${escapeHtml(item.details)}" placeholder="e.g., Software Engineer at Microsoft" />
+              </div>
+            </div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  function formatSiblingRows(b) {
+    const list = Array.isArray(b.siblingsList) ? b.siblingsList : [];
+    const filled = list.filter((s) => s.name || s.details);
+    if (filled.length) {
+      return filled.map((s) => {
+        const label = s.relation || 'Sibling';
+        const parts = [
+          s.name || '',
+          s.maritalStatus ? `(${s.maritalStatus})` : '',
+          s.details ? `— ${s.details}` : '',
+        ].filter(Boolean);
+        return [label, parts.join(' ')];
+      });
+    }
+    if (b.siblings) {
+      return [['Siblings', b.siblings]];
+    }
+    return [];
+  }
+
   // =========================================
   // Live A4 Preview Renderer
   // =========================================
@@ -435,10 +540,30 @@
     } else {
       docPreview.innerHTML = buildBiodataHtml();
     }
+    updatePageOverflowIndicator();
+  }
+
+  function updatePageOverflowIndicator() {
+    const existing = docPreview.querySelector('.a4-page-break');
+    if (existing) existing.remove();
+
+    // 297mm at 96dpi is ~1122.5px; measure actual rendered height
+    const onePagePx = 1123;
+    const isOverflow = docPreview.scrollHeight > onePagePx + 4;
+    if (isOverflow) {
+      const marker = document.createElement('div');
+      marker.className = 'a4-page-break no-print';
+      marker.innerHTML = '<span>Page 2 starts below</span>';
+      docPreview.appendChild(marker);
+    }
+    if (pageStatusBadge) {
+      pageStatusBadge.textContent = isOverflow ? '2+ Pages (Overflow)' : '1 Page';
+      pageStatusBadge.classList.toggle('overflow', isOverflow);
+    }
   }
 
   function buildPhotoTag() {
-    if (!state.showPhoto || !state.photoData) return '';
+    if (!isPhotoEnabled() || !state.photoData) return '';
     return `<img src="${state.photoData}" alt="Profile Photo" class="doc-photo ${state.photoShape}" />`;
   }
 
@@ -457,9 +582,9 @@
     ].filter(Boolean);
 
     return `
-      <div class="resume-two-col">
+      <div class="resume-two-col ${state.photoPosition === 'right' ? 'photo-right' : ''}">
         <aside class="resume-sidebar">
-          ${state.showPhoto && state.photoData ? `<div class="sidebar-photo-wrap">${buildPhotoTag()}</div>` : ''}
+          ${isPhotoEnabled() && state.photoData ? `<div class="sidebar-photo-wrap">${buildPhotoTag()}</div>` : ''}
 
           ${
             contacts.length
@@ -539,7 +664,7 @@
 
     return `
       <div class="doc-resume-classic">
-        <header class="resume-header">
+        <header class="resume-header ${state.photoPosition === 'left' ? 'photo-left' : ''}">
           <div class="resume-header-text">
             <h1>${escapeHtml(r.fullName || 'Your Name')}</h1>
             ${r.title ? `<div class="resume-subtitle">${escapeHtml(r.title)}</div>` : ''}
@@ -690,10 +815,12 @@
       .filter(Boolean)
       .join('');
 
+    const siblingRows = formatSiblingRows(b).map(([lbl, val]) => bioRow(lbl, val));
+
     const familyRows = [
       bioRow("Father's Name", b.fatherName ? `${b.fatherName}${b.fatherOcc ? ` (${b.fatherOcc})` : ''}` : ''),
       bioRow("Mother's Name", b.motherName ? `${b.motherName}${b.motherOcc ? ` (${b.motherOcc})` : ''}` : ''),
-      bioRow('Siblings', b.siblings),
+      ...siblingRows,
       bioRow('Family Type / Native', b.familyType, 'home'),
     ]
       .filter(Boolean)
@@ -714,7 +841,7 @@
           ${b.invocation ? `<div class="biodata-invocation">${escapeHtml(b.invocation)}</div>` : ''}
           <h1 class="biodata-main-title">${renderIcon('sparkles')}${escapeHtml(b.docTitle || 'MARRIAGE BIODATA')}</h1>
 
-          <div class="biodata-hero">
+          <div class="biodata-hero ${state.photoPosition === 'left' ? 'photo-left' : ''}">
             <div>
               <h2 class="biodata-hero-name">${escapeHtml(b.fullName || 'Your Name')}</h2>
               <p class="biodata-hero-tagline">
@@ -795,6 +922,39 @@
     }, 150);
   }
 
+  async function downloadPdfDirect() {
+    if (typeof window.html2pdf === 'undefined') {
+      exportToPdf();
+      return;
+    }
+    const prevTransform = a4Wrapper.style.transform;
+    const breakEl = docPreview.querySelector('.a4-page-break');
+    if (breakEl) breakEl.style.display = 'none';
+    a4Wrapper.style.transform = 'scale(1)';
+    showToast('Generating A4 PDF...');
+
+    try {
+      await window
+        .html2pdf()
+        .set({
+          margin: 0,
+          filename: `${getExportFilename()}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        })
+        .from(docPreview)
+        .save();
+      showToast(`Downloaded ${getExportFilename()}.pdf`);
+    } catch (_) {
+      showToast('Direct PDF failed; opening print dialog instead.');
+      exportToPdf();
+    } finally {
+      a4Wrapper.style.transform = prevTransform;
+      if (breakEl) breakEl.style.display = '';
+    }
+  }
+
   function exportToDoc() {
     const themeObj =
       THEMES[state.mode].find((t) => t.id === state.theme[state.mode]) || THEMES[state.mode][0];
@@ -822,7 +982,7 @@
 
   function buildWordCompatibleHtml(theme, fontFamily) {
     const photoImg =
-      state.showPhoto && state.photoData
+      isPhotoEnabled() && state.photoData
         ? `<img src="${state.photoData}" width="92" height="92" style="border:2px solid ${theme.border};object-fit:cover;" />`
         : '';
 
@@ -1000,7 +1160,7 @@
           <table width="100%" cellpadding="0" cellspacing="0">${wordRows([
             ["Father's Name", b.fatherName ? `${b.fatherName}${b.fatherOcc ? ` (${b.fatherOcc})` : ''}` : ''],
             ["Mother's Name", b.motherName ? `${b.motherName}${b.motherOcc ? ` (${b.motherOcc})` : ''}` : ''],
-            ['Siblings', b.siblings],
+            ...formatSiblingRows(b),
             ['Family Type / Native', b.familyType, 'home'],
           ])}</table>
           ${b.partnerPref ? `${secHeader(`${wordEmoji('heart')}Partner Preferences`)}<p style="background:${theme.soft};border-left:3pt solid ${theme.accent};padding:6pt 10pt;font-size:9.8pt;color:#334155;">${escapeHtml(b.partnerPref)}</p>` : ''}
@@ -1062,7 +1222,8 @@
   });
 
   togglePhoto.addEventListener('change', (e) => {
-    state.showPhoto = e.target.checked;
+    setPhotoEnabled(e.target.checked);
+    updatePhotoSectionVisibility();
     saveState();
     renderPreview();
   });
@@ -1074,28 +1235,132 @@
     renderPreview();
   });
 
-  photoInput.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      state.photoData = reader.result;
-      state.showPhoto = true;
-      togglePhoto.checked = true;
-      updateEditorPhotoPreview();
+  if (photoPosition) {
+    photoPosition.addEventListener('change', (e) => {
+      state.photoPosition = e.target.value;
       saveState();
       renderPreview();
-      showToast('Profile photograph updated.');
-    };
-    reader.readAsDataURL(file);
-  });
+    });
+  }
 
-  document.getElementById('btnRemovePhoto').addEventListener('click', () => {
-    state.photoData = '';
-    photoInput.value = '';
+  const photoDropzone = document.getElementById('photoDropzone');
+  const photoUrlInput = document.getElementById('photoUrlInput');
+
+  function applyPhotoSource(src, message = 'Profile photograph updated.') {
+    state.photoData = src;
+    setPhotoEnabled(true);
+    togglePhoto.checked = true;
+    updatePhotoSectionVisibility();
     updateEditorPhotoPreview();
     saveState();
     renderPreview();
+    showToast(message);
+  }
+
+  function compressImageFile(file, maxDim = 480, quality = 0.86) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve(reader.result);
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function loadPhotoFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+    try {
+      const compressed = await compressImageFile(file);
+      applyPhotoSource(compressed, 'Photo uploaded & optimized.');
+    } catch (_) {
+      showToast('Failed to read image file.');
+    }
+  }
+
+  document.getElementById('btnUploadPhoto').addEventListener('click', (e) => {
+    e.stopPropagation();
+    photoInput.click();
+  });
+
+  photoDropzone.addEventListener('click', (e) => {
+    if (e.target.closest('#btnRemovePhoto') || e.target.closest('#btnUploadPhoto')) return;
+    photoInput.click();
+  });
+
+  photoDropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    photoDropzone.classList.add('drag-over');
+  });
+
+  photoDropzone.addEventListener('dragleave', () => {
+    photoDropzone.classList.remove('drag-over');
+  });
+
+  photoDropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    photoDropzone.classList.remove('drag-over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) loadPhotoFile(file);
+  });
+
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (file) loadPhotoFile(file);
+  });
+
+  function applyPhotoUrl() {
+    const url = photoUrlInput.value.trim();
+    if (!url) {
+      showToast('Please paste an image URL first.');
+      return;
+    }
+    if (!/^https?:\/\/|^data:image\//i.test(url)) {
+      showToast('Enter a valid http(s):// image URL.');
+      return;
+    }
+    const img = new Image();
+    img.onload = () => applyPhotoSource(url, 'Photo loaded from link.');
+    img.onerror = () => showToast('Could not load image from that URL.');
+    img.src = url;
+  }
+
+  document.getElementById('btnApplyPhotoUrl').addEventListener('click', applyPhotoUrl);
+  photoUrlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyPhotoUrl();
+    }
+  });
+
+  document.getElementById('btnRemovePhoto').addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.photoData = '';
+    photoInput.value = '';
+    photoUrlInput.value = '';
+    updateEditorPhotoPreview();
+    saveState();
+    renderPreview();
+    showToast('Photo removed.');
   });
 
   document.getElementById('resumeForm').addEventListener('input', (e) => {
@@ -1129,6 +1394,69 @@
     const key = e.target.dataset.b;
     if (key) {
       state.biodata[key] = e.target.value;
+      saveState();
+      renderPreview();
+      return;
+    }
+    const sibCard = e.target.closest('[data-sib-idx]');
+    if (sibCard) {
+      const idx = Number(sibCard.dataset.sibIdx);
+      const field = e.target.dataset.sibField;
+      if (!Array.isArray(state.biodata.siblingsList)) state.biodata.siblingsList = [];
+      if (state.biodata.siblingsList[idx] && field) {
+        state.biodata.siblingsList[idx][field] = e.target.value;
+        saveState();
+        renderPreview();
+      }
+    }
+  });
+
+  document.getElementById('biodataForm').addEventListener('change', (e) => {
+    const sibCard = e.target.closest('[data-sib-idx]');
+    if (sibCard && e.target.dataset.sibField) {
+      const idx = Number(sibCard.dataset.sibIdx);
+      const field = e.target.dataset.sibField;
+      if (state.biodata.siblingsList?.[idx]) {
+        state.biodata.siblingsList[idx][field] = e.target.value;
+        saveState();
+        renderPreview();
+      }
+    }
+  });
+
+  document.getElementById('btnAddSibling').addEventListener('click', () => {
+    if (!Array.isArray(state.biodata.siblingsList)) state.biodata.siblingsList = [];
+    state.biodata.siblingsList.push({
+      relation: 'Younger Brother',
+      name: '',
+      maritalStatus: 'Unmarried',
+      details: '',
+    });
+    renderSiblingsList(state.biodata.siblingsList);
+    saveState();
+    renderPreview();
+  });
+
+  document.getElementById('siblingsList').addEventListener('click', (e) => {
+    const moveBtn = e.target.closest('[data-sib-move]');
+    if (moveBtn) {
+      const idx = Number(moveBtn.dataset.idx);
+      const dir = Number(moveBtn.dataset.sibMove);
+      const arr = state.biodata.siblingsList || [];
+      const target = idx + dir;
+      if (target >= 0 && target < arr.length) {
+        [arr[idx], arr[target]] = [arr[target], arr[idx]];
+        renderSiblingsList(arr);
+        saveState();
+        renderPreview();
+      }
+      return;
+    }
+    const rmBtn = e.target.closest('[data-sib-remove]');
+    if (rmBtn) {
+      const idx = Number(rmBtn.dataset.sibRemove);
+      state.biodata.siblingsList.splice(idx, 1);
+      renderSiblingsList(state.biodata.siblingsList);
       saveState();
       renderPreview();
     }
@@ -1254,13 +1582,56 @@
     applyZoom();
   });
 
-  document.getElementById('btnExportPdf').addEventListener('click', exportToPdf);
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CraftProfile_${getExportFilename()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Profile backup saved as JSON.');
+  });
+
+  const jsonInput = document.getElementById('jsonInput');
+  document.getElementById('btnImportJson').addEventListener('click', () => jsonInput.click());
+  jsonInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.resume || !parsed.biodata) throw new Error('Invalid profile');
+        state = parsed;
+        saveState();
+        syncFormsFromState();
+        switchMode(state.mode || 'resume');
+        showToast('Profile loaded from JSON.');
+      } catch (_) {
+        showToast('Invalid CraftProfile JSON file.');
+      }
+      jsonInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnPrintPdf').addEventListener('click', exportToPdf);
+  document.getElementById('btnExportPdf').addEventListener('click', downloadPdfDirect);
   document.getElementById('btnExportDoc').addEventListener('click', exportToDoc);
 
-  window.addEventListener('DOMContentLoaded', () => {
+  function init() {
     if (window.lucide) window.lucide.createIcons();
     syncFormsFromState();
     switchMode(state.mode);
     applyZoom();
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
