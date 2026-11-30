@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftProfile Studio — Professional Resume &amp; Marriage Biodata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Studio Bar -->
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+      </div>
+      <div>
+        <h1>CraftProfile <span class="badge-pro">STUDIO</span></h1>
+        <p class="brand-subtitle">Executive Resume &amp; Marriage Biodata Builder</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="mode-switcher" role="tablist" aria-label="Document Mode">
+      <button
+        type="button"
+        class="mode-btn active"
+        data-mode="resume"
+        role="tab"
+        aria-selected="true"
+      >
+        <span class="btn-emoji">💼</span>
+        <span>Professional Resume</span>
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        data-mode="biodata"
+        role="tab"
+        aria-selected="false"
+      >
+        <span class="btn-emoji">💍</span>
+        <span>Marriage Biodata</span>
+      </button>
+    </div>
+
+    <!-- Export & Utility Actions -->
+    <div class="header-actions">
+      <button type="button" id="btnSample" class="btn btn-ghost" title="Load sample data">
+        <i data-lucide="sparkles"></i>
+        <span>Sample</span>
+      </button>
+      <button type="button" id="btnClear" class="btn btn-ghost" title="Clear current form">
+        <i data-lucide="rotate-ccw"></i>
+        <span>Reset</span>
+      </button>
+      <div class="divider-v"></div>
+      <button type="button" id="btnExportDoc" class="btn btn-secondary" title="Download as Microsoft Word (.doc)">
+        <i data-lucide="file-text"></i>
+        <span>Export DOC</span>
+      </button>
+      <button type="button" id="btnExportPdf" class="btn btn-primary" title="Save or Print as A4 PDF">
+        <i data-lucide="download"></i>
+        <span>Export PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Panel: Structured Editor -->
+    <aside class="editor-pane no-print">
+      <!-- Appearance & Layout Controls -->
+      <section class="control-card">
+        <div class="control-row">
+          <div class="control-group">
+            <label for="layoutSelect">Layout Style</label>
+            <select id="layoutSelect"></select>
+          </div>
+          <div class="control-group">
+            <label for="themeSelect">Color Palette</label>
+            <select id="themeSelect"></select>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group">
+            <label for="fontSelect">Typography</label>
+            <select id="fontSelect">
+              <option value="sans">Inter (Modern Sans)</option>
+              <option value="jakarta">Plus Jakarta (Executive)</option>
+              <option value="serif">Cormorant &amp; Georgia (Editorial)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="iconStyleSelect">Icon &amp; Emoji Style</label>
+            <select id="iconStyleSelect">
+              <option value="svg">Crisp Vector Icons (Pro)</option>
+              <option value="emoji">Expressive Emojis ✨</option>
+              <option value="none">Minimal (Text Only)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-row toggle-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="togglePhoto" checked />
+            <span class="toggle-slider"></span>
+            <span>Include Profile Photograph</span>
+          </label>
+        </div>
+
+        <!-- Quick Emoji Picker -->
+        <div class="emoji-bar" id="emojiBar">
+          <span class="emoji-bar-label">Quick Copy Emoji (for custom fields):</span>
+          <div class="emoji-chips" id="emojiChips"></div>
+        </div>
+      </section>
+
+      <!-- Photo Upload Card -->
+      <section class="editor-section" id="photoSection">
+        <div class="section-header">
+          <h2><i data-lucide="camera"></i> Profile Photograph</h2>
+        </div>
+        <div class="photo-uploader">
+          <div class="photo-preview-box" id="editorPhotoPreview">
+            <span>👤</span>
+          </div>
+          <div class="photo-controls">
+            <label class="btn btn-secondary btn-sm upload-btn">
+              <i data-lucide="upload"></i>
+              <span>Upload Photo</span>
+              <input type="file" id="photoInput" accept="image/*" hidden />
+            </label>
+            <button type="button" id="btnRemovePhoto" class="btn btn-ghost btn-sm">
+              <i data-lucide="trash-2"></i>
+              <span>Remove</span>
+            </button>
+            <div class="photo-shape-select">
+              <label for="photoShape">Frame:</label>
+              <select id="photoShape">
+                <option value="rounded">Executive Rounded</option>
+                <option value="circle">Circular</option>
+                <option value="portrait">Classic Portrait (3:4)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESUME FORM -->
+      <form id="resumeForm" class="mode-form active" autocomplete="off">
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="user"></i> Personal &amp; Contact</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field span-2">
+              <label>Full Name</label>
+              <input type="text" data-r="fullName" placeholder="e.g., Aarav Sharma" />
+            </div>
+            <div class="field span-2">
+              <label>Professional Headline</label>
+              <input type="text" data-r="title" placeholder="e.g., Principal Software Architect" />
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" data-r="email" placeholder="aarav@example.com" />
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="text" data-r="phone" placeholder="+91 98765 43210" />
+            </div>
+            <div class="field">
+              <label>Location</label>
+              <input type="text" data-r="location" placeholder="Bengaluru, India" />
+            </div>
+            <div class="field">
+              <label>LinkedIn / Portfolio</label>
+              <input type="text" data-r="website" placeholder="linkedin.com/in/aarav" />
+            </div>
+            <div class="field span-2">
+              <label>Executive Summary</label>
+              <textarea data-r="summary" rows="3" placeholder="Concise overview of your impact, leadership, and domain expertise..."></textarea>
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="briefcase"></i> Work Experience</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body">
+            <div id="experienceList" class="repeatable-list"></div>
+            <button type="button" class="btn btn-dashed add-item-btn" data-add="experience">
+              <i data-lucide="plus"></i> Add Experience
+            </button>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="graduation-cap"></i> Education</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body">
+            <div id="educationList" class="repeatable-list"></div>
+            <button type="button" class="btn btn-dashed add-item-btn" data-add="education">
+              <i data-lucide="plus"></i> Add Education
+            </button>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="award"></i> Core Skills &amp; Languages</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field span-2">
+              <label>Key Skills (comma-separated)</label>
+              <textarea data-r="skills" rows="2" placeholder="System Architecture, TypeScript, React, Node.js, AWS"></textarea>
+            </div>
+            <div class="field span-2">
+              <label>Certifications / Awards (optional)</label>
+              <input type="text" data-r="certifications" placeholder="AWS Solutions Architect, PMP" />
+            </div>
+            <div class="field span-2">
+              <label>Languages (optional)</label>
+              <input type="text" data-r="languages" placeholder="English (Native), Hindi (Fluent)" />
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section">
+          <summary class="section-header">
+            <h2><i data-lucide="folder-git-2"></i> Key Projects</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body">
+            <div id="projectList" class="repeatable-list"></div>
+            <button type="button" class="btn btn-dashed add-item-btn" data-add="project">
+              <i data-lucide="plus"></i> Add Project
+            </button>
+          </div>
+        </details>
+      </form>
+
+      <!-- MARRIAGE BIODATA FORM -->
+      <form id="biodataForm" class="mode-form" autocomplete="off">
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="sparkles"></i> Header &amp; Invocation</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field span-2">
+              <label>Sacred / Formal Header</label>
+              <select id="invocationPreset">
+                <option value="|| श्री गणेशाय नमः ||">|| श्री गणेशाय नमः ||</option>
+                <option value="ॐ नमः शिवाय">ॐ नमः शिवाय</option>
+                <option value="☬ ੴ सति नामु ☬">☬ ੴ Ik Onkar ☬</option>
+                <option value="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</option>
+                <option value="With God's Grace">With God's Grace</option>
+                <option value="">None (Clean Header)</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label>Document Title</label>
+              <input type="text" data-b="docTitle" placeholder="MARRIAGE BIODATA" />
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="user-check"></i> Personal Details</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field span-2">
+              <label>Full Name</label>
+              <input type="text" data-b="fullName" placeholder="e.g., Ananya Verma" />
+            </div>
+            <div class="field">
+              <label>Date of Birth</label>
+              <input type="text" data-b="dob" placeholder="15 August 1997" />
+            </div>
+            <div class="field">
+              <label>Age</label>
+              <input type="text" data-b="age" placeholder="28 Years" />
+            </div>
+            <div class="field">
+              <label>Time of Birth</label>
+              <input type="text" data-b="tob" placeholder="07:45 AM" />
+            </div>
+            <div class="field">
+              <label>Place of Birth</label>
+              <input type="text" data-b="pob" placeholder="Jaipur, Rajasthan" />
+            </div>
+            <div class="field">
+              <label>Height</label>
+              <input type="text" data-b="height" placeholder="5 ft 5 in (165 cm)" />
+            </div>
+            <div class="field">
+              <label>Complexion</label>
+              <input type="text" data-b="complexion" placeholder="Fair / Wheatish" />
+            </div>
+            <div class="field">
+              <label>Blood Group</label>
+              <input type="text" data-b="bloodGroup" placeholder="B+" />
+            </div>
+            <div class="field">
+              <label>Mother Tongue</label>
+              <input type="text" data-b="motherTongue" placeholder="Hindi" />
+            </div>
+            <div class="field">
+              <label>Religion / Caste</label>
+              <input type="text" data-b="religion" placeholder="Hindu / Kayastha" />
+            </div>
+            <div class="field">
+              <label>Gotra / Rashi / Nakshatra</label>
+              <input type="text" data-b="horoscope" placeholder="Kashyap / Leo / Magha" />
+            </div>
+            <div class="field">
+              <label>Manglik Status</label>
+              <input type="text" data-b="manglik" placeholder="Non-Manglik" />
+            </div>
+            <div class="field">
+              <label>Diet / Lifestyle</label>
+              <input type="text" data-b="diet" placeholder="Vegetarian, Non-smoker" />
+            </div>
+            <div class="field span-2">
+              <label>Hobbies &amp; Interests</label>
+              <input type="text" data-b="hobbies" placeholder="Classical Music, Travelling, Reading" />
+            </div>
+            <div class="field span-2">
+              <label>About / Introduction</label>
+              <textarea data-b="about" rows="2" placeholder="Warm, family-oriented, and ambitious individual..."></textarea>
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="briefcase"></i> Education &amp; Career</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field span-2">
+              <label>Highest Qualification</label>
+              <input type="text" data-b="education" placeholder="MBA in Finance — IIM Indore" />
+            </div>
+            <div class="field">
+              <label>Occupation / Designation</label>
+              <input type="text" data-b="occupation" placeholder="Senior Financial Analyst" />
+            </div>
+            <div class="field">
+              <label>Organization</label>
+              <input type="text" data-b="company" placeholder="Deloitte India" />
+            </div>
+            <div class="field">
+              <label>Annual Income</label>
+              <input type="text" data-b="income" placeholder="18 LPA" />
+            </div>
+            <div class="field">
+              <label>Work Location</label>
+              <input type="text" data-b="workLocation" placeholder="Gurugram, Haryana" />
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="users"></i> Family Background</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field">
+              <label>Father's Name</label>
+              <input type="text" data-b="fatherName" placeholder="Mr. Rajesh Verma" />
+            </div>
+            <div class="field">
+              <label>Father's Occupation</label>
+              <input type="text" data-b="fatherOcc" placeholder="Retired Chief Bank Manager" />
+            </div>
+            <div class="field">
+              <label>Mother's Name</label>
+              <input type="text" data-b="motherName" placeholder="Mrs. Sunita Verma" />
+            </div>
+            <div class="field">
+              <label>Mother's Occupation</label>
+              <input type="text" data-b="motherOcc" placeholder="Homemaker" />
+            </div>
+            <div class="field">
+              <label>Siblings</label>
+              <input type="text" data-b="siblings" placeholder="1 Younger Brother (Software Engineer)" />
+            </div>
+            <div class="field">
+              <label>Family Type &amp; Native Place</label>
+              <input type="text" data-b="familyType" placeholder="Nuclear | Jaipur, Rajasthan" />
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section">
+          <summary class="section-header">
+            <h2><i data-lucide="heart"></i> Partner Preferences</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body">
+            <div class="field">
+              <label>Expectations / Preferred Qualities</label>
+              <textarea data-b="partnerPref" rows="3" placeholder="Well-educated, respectful, family-oriented partner..."></textarea>
+            </div>
+          </div>
+        </details>
+
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="phone"></i> Contact Details</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field">
+              <label>Contact Person</label>
+              <input type="text" data-b="contactPerson" placeholder="Mr. Rajesh Verma (Father)" />
+            </div>
+            <div class="field">
+              <label>Phone Number</label>
+              <input type="text" data-b="contactPhone" placeholder="+91 98290 12345" />
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" data-b="contactEmail" placeholder="verma.family@example.com" />
+            </div>
+            <div class="field">
+              <label>Residential Address</label>
+              <input type="text" data-b="address" placeholder="Malviya Nagar, Jaipur, Rajasthan" />
+            </div>
+          </div>
+        </details>
+      </form>
+    </aside>
+
+    <!-- Right Panel: Live A4 Preview -->
+    <section class="preview-pane">
+      <div class="preview-toolbar no-print">
+        <div class="preview-meta">
+          <span class="preview-badge" id="previewBadge">Professional Resume Preview</span>
+          <span class="preview-spec">A4 • 210 × 297 mm</span>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" id="zoomOut" class="btn-icon" title="Zoom out">−</button>
+          <span id="zoomLabel">100%</span>
+          <button type="button" id="zoomIn" class="btn-icon" title="Zoom in">+</button>
+          <button type="button" id="zoomFit" class="btn btn-ghost btn-sm" title="Reset zoom">Fit</button>
+        </div>
+      </div>
+
+      <div class="preview-scroll">
+        <div class="a4-wrapper" id="a4Wrapper">
+          <article id="documentPreview" class="a4-page theme-navy font-sans" aria-label="Document Preview">
+            <!-- Rendered dynamically by app.js -->
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
