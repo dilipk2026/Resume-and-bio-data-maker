@@ -4,14 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CraftProfile Studio — Professional Resume &amp; Marriage Biodata</title>
+  <meta
+    name="description"
+    content="Create executive A4 Resumes and Marriage Biodata online with live preview, custom themes, vector icons or emojis, photo framing, and instant PDF, DOC, and JSON exports."
+  />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="CraftProfile Studio — Resume & Marriage Biodata Builder" />
+  <meta
+    property="og:description"
+    content="Client-side A4 Resume & Marriage Biodata studio with live preview and PDF, Word (.doc), and JSON export."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='16' y1='13' x2='8' y2='13'/%3E%3Cline x1='16' y1='17' x2='8' y2='17'/%3E%3C/svg%3E"
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;700&family=EB+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Lora:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -54,10 +71,26 @@
         <span class="btn-emoji">💍</span>
         <span>Marriage Biodata</span>
       </button>
+      <button
+        type="button"
+        class="mode-btn"
+        data-mode="cover"
+        role="tab"
+        aria-selected="false"
+      >
+        <span class="btn-emoji">✉️</span>
+        <span>Cover Letter</span>
+      </button>
     </div>
 
     <!-- Export & Utility Actions -->
     <div class="header-actions">
+      <button type="button" id="btnUndo" class="btn btn-ghost" title="Undo (Ctrl+Z)" disabled>
+        <i data-lucide="undo-2"></i>
+      </button>
+      <button type="button" id="btnRedo" class="btn btn-ghost" title="Redo (Ctrl+Y)" disabled>
+        <i data-lucide="redo-2"></i>
+      </button>
       <button type="button" id="btnSample" class="btn btn-ghost" title="Load sample data">
         <i data-lucide="sparkles"></i>
         <span>Sample</span>
@@ -91,10 +124,37 @@
     </div>
   </header>
 
+  <!-- Mobile View Switcher (Hidden on Desktop & Print) -->
+  <nav class="mobile-view-bar no-print" aria-label="Mobile View Switcher">
+    <button type="button" class="mobile-tab active" data-view="editor">
+      <i data-lucide="sliders-horizontal"></i>
+      <span>Edit Details</span>
+    </button>
+    <button type="button" class="mobile-tab" data-view="preview">
+      <i data-lucide="eye"></i>
+      <span>Live Preview</span>
+    </button>
+  </nav>
+
   <!-- Main Workspace -->
-  <main class="workspace">
+  <main class="workspace" data-mobile-view="editor">
     <!-- Left Panel: Structured Editor -->
     <aside class="editor-pane no-print">
+      <!-- Profile Manager Bar -->
+      <section class="control-card profile-bar">
+        <div class="profile-row">
+          <div class="control-group" style="flex:1;">
+            <label for="profileSelect">Saved Profiles</label>
+            <select id="profileSelect"></select>
+          </div>
+          <div class="profile-actions">
+            <button type="button" id="btnNewProfile" class="btn btn-secondary btn-sm" title="Create new profile">+ New</button>
+            <button type="button" id="btnRenameProfile" class="btn btn-ghost btn-sm" title="Rename profile">Rename</button>
+            <button type="button" id="btnDeleteProfile" class="btn btn-ghost btn-sm" title="Delete profile">Del</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Appearance & Layout Controls -->
       <section class="control-card">
         <div class="control-row">
@@ -112,9 +172,19 @@
           <div class="control-group">
             <label for="fontSelect">Typography</label>
             <select id="fontSelect">
-              <option value="sans">Inter (Modern Sans)</option>
-              <option value="jakarta">Plus Jakarta (Executive)</option>
-              <option value="serif">Cormorant &amp; Georgia (Editorial)</option>
+              <optgroup label="Modern Sans-Serif">
+                <option value="sans">Inter (Modern Sans)</option>
+                <option value="jakarta">Plus Jakarta (Executive)</option>
+                <option value="poppins">Poppins (Contemporary)</option>
+                <option value="lato">Lato (Corporate Classic)</option>
+                <option value="dmsans">DM Sans (Minimalist Tech)</option>
+              </optgroup>
+              <optgroup label="Editorial &amp; Formal Serif">
+                <option value="serif">Cormorant &amp; Georgia (Editorial)</option>
+                <option value="playfair">Playfair &amp; Lora (Royal Classic)</option>
+                <option value="merriweather">Merriweather (Formal Serif)</option>
+                <option value="garamond">EB Garamond (Heritage)</option>
+              </optgroup>
             </select>
           </div>
           <div class="control-group">
@@ -127,12 +197,39 @@
           </div>
         </div>
 
+        <div class="control-row">
+          <div class="control-group">
+            <label for="densitySelect">Spacing &amp; Density</label>
+            <select id="densitySelect">
+              <option value="normal">Balanced (Default)</option>
+              <option value="compact">Compact (Fit 1 Page)</option>
+              <option value="relaxed">Relaxed (Editorial)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="customColorPicker">Custom Accent Color</label>
+            <div class="color-picker-row">
+              <input type="color" id="customColorPicker" value="#1e3a5f" title="Pick custom primary color" />
+              <button type="button" id="btnResetColor" class="btn btn-ghost btn-sm">Auto</button>
+            </div>
+          </div>
+        </div>
+
         <div class="control-row toggle-row">
           <label class="toggle-label">
             <input type="checkbox" id="togglePhoto" checked />
             <span class="toggle-slider"></span>
             <span>Include Profile Photo (Optional)</span>
           </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="toggleQr" />
+            <span class="toggle-slider"></span>
+            <span>Include QR Code</span>
+          </label>
+        </div>
+
+        <div class="qr-input-row" id="qrInputRow" style="display: none;">
+          <input type="text" id="qrTextInput" placeholder="QR Link (e.g. https://linkedin.com/in/... or tel:+91...)" />
         </div>
 
         <!-- Quick Emoji Picker -->
@@ -161,6 +258,10 @@
               <button type="button" id="btnUploadPhoto" class="btn btn-secondary btn-sm upload-btn">
                 <i data-lucide="upload"></i>
                 <span>Upload Photo</span>
+              </button>
+              <button type="button" id="btnCropPhoto" class="btn btn-ghost btn-sm" title="Zoom &amp; Crop Photo">
+                <i data-lucide="crop"></i>
+                <span>Crop</span>
               </button>
               <button type="button" id="btnRemovePhoto" class="btn btn-ghost btn-sm">
                 <i data-lucide="trash-2"></i>
@@ -193,6 +294,15 @@
 
       <!-- RESUME FORM -->
       <form id="resumeForm" class="mode-form active" autocomplete="off">
+        <div class="ats-card">
+          <div class="ats-head">
+            <span>ATS &amp; Profile Completeness</span>
+            <strong id="atsScoreText">0%</strong>
+          </div>
+          <div class="ats-bar"><div class="ats-fill" id="atsScoreBar"></div></div>
+          <div class="ats-hint" id="atsHint"></div>
+        </div>
+
         <details class="editor-section" open>
           <summary class="section-header">
             <h2><i data-lucide="user"></i> Personal &amp; Contact</h2>
@@ -263,8 +373,8 @@
           </summary>
           <div class="section-body grid-2">
             <div class="field span-2">
-              <label>Key Skills (comma-separated)</label>
-              <textarea data-r="skills" rows="2" placeholder="System Architecture, TypeScript, React, Node.js, AWS"></textarea>
+              <label>Key Skills (comma-separated, or <code>Group: Skill1, Skill2</code> per line)</label>
+              <textarea data-r="skills" rows="3" placeholder="Frontend: TypeScript, React, Next.js&#10;Backend &amp; Cloud: Node.js, Python, PostgreSQL, AWS"></textarea>
             </div>
             <div class="field span-2">
               <label>Certifications / Awards (optional)</label>
@@ -289,16 +399,38 @@
             </button>
           </div>
         </details>
+
+        <details class="editor-section">
+          <summary class="section-header">
+            <h2><i data-lucide="plus-square"></i> Custom Sections (Awards, Publications, etc.)</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body">
+            <div id="customSectionList" class="repeatable-list"></div>
+            <button type="button" class="btn btn-dashed add-item-btn" data-add="custom">
+              <i data-lucide="plus"></i> Add Custom Section
+            </button>
+          </div>
+        </details>
       </form>
 
       <!-- MARRIAGE BIODATA FORM -->
       <form id="biodataForm" class="mode-form" autocomplete="off">
         <details class="editor-section" open>
           <summary class="section-header">
-            <h2><i data-lucide="sparkles"></i> Header &amp; Invocation</h2>
+            <h2><i data-lucide="sparkles"></i> Header, Language &amp; Invocation</h2>
             <i data-lucide="chevron-down" class="chevron"></i>
           </summary>
           <div class="section-body grid-2">
+            <div class="field span-2">
+              <label for="bioLangSelect">Biodata Labels Language</label>
+              <select id="bioLangSelect">
+                <option value="en">English (Default)</option>
+                <option value="hi">हिन्दी (Hindi Labels)</option>
+                <option value="mr">मराठी (Marathi Labels)</option>
+                <option value="gu">ગુજરાતી (Gujarati Labels)</option>
+              </select>
+            </div>
             <div class="field span-2">
               <label>Sacred / Formal Header</label>
               <select id="invocationPreset">
@@ -372,6 +504,10 @@
               <input type="text" data-b="manglik" placeholder="Non-Manglik" />
             </div>
             <div class="field">
+              <label>Kundali (Nadi / Gan / Charan)</label>
+              <input type="text" data-b="kundali" placeholder="Antya Nadi | Dev Gan" />
+            </div>
+            <div class="field">
               <label>Diet / Lifestyle</label>
               <input type="text" data-b="diet" placeholder="Vegetarian, Non-smoker" />
             </div>
@@ -437,6 +573,14 @@
               <label>Mother's Occupation</label>
               <input type="text" data-b="motherOcc" placeholder="Homemaker" />
             </div>
+            <div class="field">
+              <label>Maternal Uncle (Mama)</label>
+              <input type="text" data-b="maternalUncle" placeholder="Mr. Suresh Gupta (Business, Delhi)" />
+            </div>
+            <div class="field">
+              <label>Grandparents / Extended Family</label>
+              <input type="text" data-b="grandparents" placeholder="Late Shri K.L. Verma &amp; Smt. Kamala Verma" />
+            </div>
             <div class="field span-2">
               <label>Family Type &amp; Native Place</label>
               <input type="text" data-b="familyType" placeholder="Nuclear | Jaipur, Rajasthan" />
@@ -489,6 +633,54 @@
           </div>
         </details>
       </form>
+
+      <!-- COVER LETTER FORM -->
+      <form id="coverForm" class="mode-form" autocomplete="off">
+        <details class="editor-section" open>
+          <summary class="section-header">
+            <h2><i data-lucide="mail"></i> Recipient &amp; Letter Details</h2>
+            <i data-lucide="chevron-down" class="chevron"></i>
+          </summary>
+          <div class="section-body grid-2">
+            <div class="field">
+              <label>Date</label>
+              <input type="text" data-c="date" placeholder="November 30, 2026" />
+            </div>
+            <div class="field">
+              <label>Recipient Name</label>
+              <input type="text" data-c="recipientName" placeholder="Hiring Manager / Ms. Priya Nair" />
+            </div>
+            <div class="field">
+              <label>Recipient Title</label>
+              <input type="text" data-c="recipientTitle" placeholder="VP of Engineering" />
+            </div>
+            <div class="field">
+              <label>Company Name</label>
+              <input type="text" data-c="company" placeholder="Acme Cloud Corp" />
+            </div>
+            <div class="field span-2">
+              <label>Company Address / Location</label>
+              <input type="text" data-c="companyAddress" placeholder="Bengaluru, India" />
+            </div>
+            <div class="field span-2">
+              <label>Subject / Position Applied For</label>
+              <input type="text" data-c="subject" placeholder="Application for Principal Full-Stack Architect" />
+            </div>
+            <div class="field span-2">
+              <label>Salutation</label>
+              <input type="text" data-c="salutation" placeholder="Dear Hiring Manager," />
+            </div>
+            <div class="field span-2">
+              <label>Letter Body</label>
+              <textarea data-c="body" rows="9" placeholder="Write your cover letter paragraphs..."></textarea>
+            </div>
+            <div class="field span-2">
+              <label>Closing / Sign-Off</label>
+              <input type="text" data-c="closing" placeholder="Sincerely," />
+            </div>
+          </div>
+        </details>
+      </form>
     </aside>
 
     <!-- Right Panel: Live A4 Preview -->
@@ -507,15 +699,39 @@
         </div>
       </div>
 
-      <div class="preview-scroll">
-        <div class="a4-wrapper" id="a4Wrapper">
-          <article id="documentPreview" class="a4-page theme-navy font-sans" aria-label="Document Preview">
-            <!-- Rendered dynamically by app.js -->
-          </article>
+      <div class="preview-scroll" id="previewScroll">
+        <div class="a4-stage" id="a4Stage">
+          <div class="a4-wrapper" id="a4Wrapper">
+            <article id="documentPreview" class="a4-page theme-navy font-sans" aria-label="Document Preview">
+              <!-- Rendered dynamically by app.js -->
+            </article>
+          </div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Photo Cropper Modal -->
+  <div id="cropModal" class="modal-overlay no-print" style="display: none;" role="dialog" aria-modal="true" aria-label="Crop Photo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Crop &amp; Position Photo</h3>
+        <button type="button" id="btnCloseCrop" class="btn-icon" aria-label="Close">×</button>
+      </div>
+      <div class="crop-stage-wrap">
+        <canvas id="cropCanvas" width="280" height="280"></canvas>
+      </div>
+      <div class="crop-controls">
+        <label for="cropZoom">Zoom:</label>
+        <input type="range" id="cropZoom" min="1" max="3" step="0.05" value="1" />
+        <span class="crop-hint">Drag image to pan</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelCrop" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="btnApplyCrop" class="btn btn-primary">Apply Crop</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>

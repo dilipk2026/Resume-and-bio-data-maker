@@ -780,8 +780,14 @@ textarea {
   align-items: flex-start;
 }
 
+.a4-stage {
+  position: relative;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
 .a4-wrapper {
-  transform-origin: top center;
+  transform-origin: top left;
   transition: transform 0.15s ease;
 }
 
@@ -810,6 +816,18 @@ textarea {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
+.font-poppins {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+.font-lato {
+  font-family: 'Lato', system-ui, sans-serif;
+}
+
+.font-dmsans {
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
 .font-serif {
   font-family: 'Cormorant Garamond', Georgia, serif;
 }
@@ -826,6 +844,24 @@ textarea {
 .font-serif h2,
 .font-serif h3 {
   font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-playfair {
+  font-family: 'Lora', Georgia, serif;
+}
+
+.font-playfair h1,
+.font-playfair h2,
+.font-playfair h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-merriweather {
+  font-family: 'Merriweather', Georgia, serif;
+}
+
+.font-garamond {
+  font-family: 'EB Garamond', Georgia, serif;
 }
 
 /* Inline SVG Icon Alignment inside A4 */
@@ -1313,26 +1349,496 @@ textarea {
   transform: translateY(0);
 }
 
+/* Profile Bar & Controls */
+.profile-bar {
+  padding: 0.7rem 0.9rem;
+}
+
+.profile-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.color-picker-row input[type='color'] {
+  width: 38px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.qr-input-row {
+  margin-top: 0.1rem;
+}
+
+/* ATS Completeness Meter */
+.ats-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ats-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.ats-bar {
+  height: 7px;
+  background: var(--bg-app);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ats-fill {
+  height: 100%;
+  width: 0%;
+  background: #16a34a;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.ats-hint {
+  margin-top: 0.35rem;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+/* Grouped Skills */
+.skill-group-row {
+  margin-bottom: 0.35rem;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.skill-group-label {
+  font-weight: 700;
+  color: var(--doc-primary);
+}
+
+.sidebar-skill-group {
+  margin-bottom: 0.45rem;
+}
+
+.sidebar-skill-group-title {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 0.22rem;
+}
+
+/* Ornate Corner Motifs (Biodata) */
+.biodata-frame.ornate {
+  border: 3px double var(--doc-accent);
+  box-shadow: inset 0 0 0 6px #ffffff, inset 0 0 0 7.5px var(--doc-border);
+}
+
+.ornate-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--doc-accent);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.ornate-corner.tl { top: 6px; left: 6px; border-width: 3px 0 0 3px; }
+.ornate-corner.tr { top: 6px; right: 6px; border-width: 3px 3px 0 0; }
+.ornate-corner.bl { bottom: 6px; left: 6px; border-width: 0 0 3px 3px; }
+.ornate-corner.br { bottom: 6px; right: 6px; border-width: 0 3px 3px 0; }
+
+/* QR Code Box */
+.doc-qr-wrap {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--doc-border);
+}
+
+.doc-qr-wrap img {
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--doc-border);
+  border-radius: 4px;
+  background: #fff;
+  padding: 2px;
+}
+
+.doc-qr-caption {
+  font-size: 0.72rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.resume-sidebar .doc-qr-wrap {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.resume-sidebar .doc-qr-caption {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Cover Letter Layout */
+.doc-cover {
+  padding: 18mm 18mm;
+  display: flex;
+  flex-direction: column;
+  min-height: 297mm;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.3rem;
+  font-size: 0.88rem;
+  color: #334155;
+}
+
+.cover-recipient p {
+  margin: 0.12rem 0;
+}
+
+.cover-subject {
+  font-weight: 700;
+  color: var(--doc-primary);
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--doc-soft);
+  border-left: 3px solid var(--doc-accent);
+}
+
+.cover-body {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #1e293b;
+  white-space: pre-line;
+  flex: 1;
+}
+
+.cover-signoff {
+  margin-top: 1.5rem;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+/* Density Presets */
+.a4-page.density-compact .resume-main,
+.a4-page.density-compact .doc-resume-classic {
+  padding: 11mm 12mm;
+}
+
+.a4-page.density-compact .doc-section {
+  margin-bottom: 0.68rem;
+}
+
+.a4-page.density-compact .doc-entry {
+  margin-bottom: 0.5rem;
+}
+
+.a4-page.density-compact .doc-summary,
+.a4-page.density-compact .doc-entry-desc,
+.a4-page.density-compact .biodata-table td {
+  font-size: 0.79rem;
+  line-height: 1.38;
+}
+
+.a4-page.density-relaxed .resume-main,
+.a4-page.density-relaxed .doc-resume-classic {
+  padding: 18mm 17mm;
+}
+
+.a4-page.density-relaxed .doc-section {
+  margin-bottom: 1.35rem;
+}
+
+.a4-page.density-relaxed .doc-summary,
+.a4-page.density-relaxed .doc-entry-desc,
+.a4-page.density-relaxed .biodata-table td {
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* Photo Cropper Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 360px;
+  padding: 1rem;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.crop-stage-wrap {
+  display: flex;
+  justify-content: center;
+  background: #0f172a;
+  border-radius: 10px;
+  padding: 0.5rem;
+}
+
+#cropCanvas {
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#cropCanvas:active {
+  cursor: grabbing;
+}
+
+.crop-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.crop-controls input[type='range'] {
+  flex: 1;
+}
+
+.crop-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Mobile View Switcher Bar */
+.mobile-view-bar {
+  display: none;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 0.75rem;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 18;
+}
+
+.mobile-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mobile-tab svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mobile-tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
 /* =========================================
-   Responsive Breakpoints
+   Responsive Breakpoints (All Devices)
    ========================================= */
+@media (min-width: 1440px) {
+  .workspace {
+    grid-template-columns: 490px 1fr;
+  }
+}
+
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: 385px 1fr;
+  }
+
+  .app-header {
+    padding: 0.6rem 1rem;
+  }
+}
+
 @media (max-width: 980px) {
   body {
     height: auto;
+    min-height: 100vh;
     overflow: auto;
+  }
+
+  .mobile-view-bar {
+    display: flex;
+  }
+
+  .app-header {
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+  }
+
+  .mode-switcher {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .header-actions {
+    width: 100%;
+    order: 4;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
 
   .workspace {
     grid-template-columns: 1fr;
+    display: block;
+  }
+
+  .workspace[data-mobile-view='editor'] .preview-pane {
+    display: none;
+  }
+
+  .workspace[data-mobile-view='preview'] .editor-pane {
+    display: none;
   }
 
   .editor-pane {
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-bottom: none;
+    overflow: visible;
+    padding: 0.85rem;
+  }
+
+  .preview-pane {
+    min-height: calc(100vh - 180px);
+  }
+
+  .preview-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
   }
 
   .preview-scroll {
-    padding: 1rem;
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .control-row,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .span-2 {
+    grid-column: span 1;
+  }
+
+  .photo-url-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .photo-shape-select {
+    flex-wrap: wrap;
+  }
+
+  .header-actions .btn {
+    padding: 0.42rem 0.68rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .divider-v {
+    display: none;
+  }
+
+  .toast {
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.85rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-subtitle {
+    display: none;
+  }
+
+  .mode-btn {
+    font-size: 0.76rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .preview-meta {
+    flex-wrap: wrap;
+    gap: 0.35rem;
   }
 }
 
@@ -1368,6 +1874,12 @@ textarea {
     margin: 0 !important;
     overflow: visible !important;
     background: #fff !important;
+  }
+
+  .a4-stage {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
   }
 
   .a4-wrapper {

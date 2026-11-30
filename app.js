@@ -3,6 +3,7 @@
    ========================================= */
 (() => {
   const STORAGE_KEY = 'craftprofile_studio_v2';
+  const PROFILES_KEY = 'craftprofile_profiles_v1';
 
   const LAYOUTS = {
     resume: [
@@ -11,8 +12,10 @@
     ],
     biodata: [
       { id: 'royal', label: 'Framed Traditional' },
+      { id: 'ornate', label: 'Royal Corner Motifs' },
       { id: 'modern', label: 'Modern Editorial' },
     ],
+    cover: [{ id: 'executive', label: 'Executive Letter' }],
   };
 
   const THEMES = {
@@ -28,11 +31,161 @@
       { id: 'theme-sage', label: 'Ivory & Sage', primary: '#14532d', accent: '#3f6212', soft: '#f7fee7', border: '#bef264' },
       { id: 'theme-peacock', label: 'Peacock Teal', primary: '#134e4a', accent: '#0f766e', soft: '#f0fdfa', border: '#5eead4' },
     ],
+    cover: [
+      { id: 'theme-navy', label: 'Executive Navy', primary: '#1e3a5f', accent: '#2563eb', soft: '#eff6ff', border: '#bfdbfe', sidebarBg: '#162b47' },
+      { id: 'theme-slate', label: 'Corporate Slate', primary: '#0f172a', accent: '#475569', soft: '#f1f5f9', border: '#cbd5e1', sidebarBg: '#0f172a' },
+      { id: 'theme-emerald', label: 'Deep Emerald', primary: '#064e3b', accent: '#059669', soft: '#ecfdf5', border: '#a7f3d0', sidebarBg: '#063d2e' },
+      { id: 'theme-burgundy', label: 'Oxford Burgundy', primary: '#6b1d2f', accent: '#9f1239', soft: '#fff1f2', border: '#fecdd3', sidebarBg: '#4c1120' },
+    ],
   };
 
   const QUICK_EMOJIS = {
     resume: ['💼', '🎓', '🚀', '🛠️', '🏆', '📧', '📱', '📍', '🔗', '⭐', '📊', '🌐'],
     biodata: ['💍', '🪔', '🕉️', '✨', '🎓', '💼', '🏡', '👨‍👩‍👧‍👦', '🎂', '♈', '📍', '📞', '💞', '🙏'],
+    cover: ['✉️', '💼', '📧', '📱', '📍', '🔗', '🤝', '⭐'],
+  };
+
+  const BIO_I18N = {
+    en: {
+      personal: 'Personal Details',
+      career: 'Education & Career',
+      family: 'Family Background',
+      partner: 'Partner Preferences',
+      contact: 'Contact Details',
+      dob: 'Date of Birth',
+      age: 'Age',
+      tob: 'Time of Birth',
+      pob: 'Place of Birth',
+      height: 'Height',
+      complexion: 'Complexion',
+      bloodGroup: 'Blood Group',
+      motherTongue: 'Mother Tongue',
+      religion: 'Religion / Caste',
+      horoscope: 'Gotra / Horoscope',
+      manglik: 'Manglik Status',
+      kundali: 'Kundali (Nadi / Gan)',
+      diet: 'Diet / Lifestyle',
+      hobbies: 'Hobbies & Interests',
+      education: 'Highest Qualification',
+      occupation: 'Occupation',
+      company: 'Organization',
+      income: 'Annual Income',
+      workLocation: 'Work Location',
+      fatherName: "Father's Name",
+      motherName: "Mother's Name",
+      maternalUncle: 'Maternal Uncle (Mama)',
+      grandparents: 'Grandparents / Family',
+      familyType: 'Family Type / Native',
+      contactPerson: 'Contact Person',
+      contactPhone: 'Phone Number',
+      contactEmail: 'Email',
+      address: 'Residential Address',
+    },
+    hi: {
+      personal: 'व्यक्तिगत विवरण',
+      career: 'शिक्षा एवं करियर',
+      family: 'पारिवारिक विवरण',
+      partner: 'जीवनसाथी की अपेक्षाएं',
+      contact: 'संपर्क विवरण',
+      dob: 'जन्म तिथि',
+      age: 'आयु',
+      tob: 'जन्म समय',
+      pob: 'जन्म स्थान',
+      height: 'ऊंचाई (कद)',
+      complexion: 'रंग',
+      bloodGroup: 'रक्त समूह',
+      motherTongue: 'मातृभाषा',
+      religion: 'धर्म / जाति',
+      horoscope: 'गोत्र / राशि / नक्षत्र',
+      manglik: 'मांगलिक स्थिति',
+      kundali: 'कुंडली (नाड़ी / गण)',
+      diet: 'खान-पान',
+      hobbies: 'रुचियां एवं शौक',
+      education: 'उच्चतम शिक्षा',
+      occupation: 'व्यवसाय / पद',
+      company: 'संस्था / कंपनी',
+      income: 'वार्षिक आय',
+      workLocation: 'कार्य स्थान',
+      fatherName: 'पिता का नाम',
+      motherName: 'माता का नाम',
+      maternalUncle: 'मामाजी का विवरण',
+      grandparents: 'दादा-दादी / परिवार',
+      familyType: 'परिवार प्रकार / मूल निवास',
+      contactPerson: 'संपर्क व्यक्ति',
+      contactPhone: 'मोबाइल नंबर',
+      contactEmail: 'ईमेल',
+      address: 'निवास पता',
+    },
+    mr: {
+      personal: 'वैयक्तिक माहिती',
+      career: 'शिक्षण व नोकरी / व्यवसाय',
+      family: 'कौटुंबिक माहिती',
+      partner: 'जोडीदाराबद्दल अपेक्षा',
+      contact: 'संपर्क माहिती',
+      dob: 'जन्म तारीख',
+      age: 'वय',
+      tob: 'जन्म वेळ',
+      pob: 'जन्म ठिकाण',
+      height: 'उंची',
+      complexion: 'वर्ण',
+      bloodGroup: 'रक्तगट',
+      motherTongue: 'मातृभाषा',
+      religion: 'धर्म / जात',
+      horoscope: 'गोत्र / रास / नक्षत्र',
+      manglik: 'मंगळ',
+      kundali: 'कुंडली (नाडी / गण)',
+      diet: 'आहार',
+      hobbies: 'छंद',
+      education: 'शिक्षण',
+      occupation: 'नोकरी / व्यवसाय',
+      company: 'कंपनी / संस्था',
+      income: 'वार्षिक उत्पन्न',
+      workLocation: 'कामाचे ठिकाण',
+      fatherName: 'वडिलांचे नाव',
+      motherName: 'आईचे नाव',
+      maternalUncle: 'मामांचे नाव / पत्ता',
+      grandparents: 'आजी-आजोबा / कुटुंब',
+      familyType: 'कुटुंब प्रकार / मूळ गाव',
+      contactPerson: 'संपर्क व्यक्ती',
+      contactPhone: 'मोबाईल नंबर',
+      contactEmail: 'ईमेल',
+      address: 'पत्ता',
+    },
+    gu: {
+      personal: 'વ્યક્તિગત વિગતો',
+      career: 'શિક્ષણ અને કારકિર્દી',
+      family: 'પારિવારિક વિગતો',
+      partner: 'જીવનસાથી અંગે પસંદગી',
+      contact: 'સંપર્ક વિગતો',
+      dob: 'જન્મ તારીખ',
+      age: 'ઉંમર',
+      tob: 'જન્મ સમય',
+      pob: 'જન્મ સ્થળ',
+      height: 'ઊંચાઈ',
+      complexion: 'રંગ',
+      bloodGroup: 'બ્લડ ગ્રુપ',
+      motherTongue: 'માતૃભાષા',
+      religion: 'ધર્મ / જ્ઞાતિ',
+      horoscope: 'ગોત્ર / રાશિ / નક્ષત્ર',
+      manglik: 'માંગલિક સ્થિતિ',
+      kundali: 'કુંડળી (નાડી / ગણ)',
+      diet: 'ખોરાક',
+      hobbies: 'શોખ',
+      education: 'ઉચ્ચતમ શિક્ષણ',
+      occupation: 'વ્યવસાય / હોદ્દો',
+      company: 'સંસ્થા / કંપની',
+      income: 'વાર્ષિક આવક',
+      workLocation: 'કામનું સ્થળ',
+      fatherName: 'પિતાનું નામ',
+      motherName: 'માતાનું નામ',
+      maternalUncle: 'મામાની વિગત',
+      grandparents: 'દાદા-દાદી / પરિવાર',
+      familyType: 'પરિવાર / મૂળ વતન',
+      contactPerson: 'સંપર્ક વ્યક્તિ',
+      contactPhone: 'મોબાઈલ નંબર',
+      contactEmail: 'ઈમેલ',
+      address: 'સરનામું',
+    },
   };
 
   const SVG_ICONS = {
@@ -52,29 +205,22 @@
   };
 
   const EMOJI_MAP = {
-    mail: '📧',
-    phone: '📱',
-    pin: '📍',
-    link: '🔗',
-    user: '👤',
-    briefcase: '💼',
-    grad: '🎓',
-    award: '🏆',
-    layers: '🚀',
-    globe: '🌐',
-    heart: '💞',
-    users: '👨‍👩‍👧‍👦',
-    sparkles: '✨',
-    ring: '💍',
-    cake: '🎂',
-    clock: '🕒',
-    ruler: '📏',
-    blood: '🩸',
-    om: '🕉️',
-    star: '♈',
-    diet: '🥗',
-    palette: '🎨',
-    home: '🏡',
+    mail: '📧', phone: '📱', pin: '📍', link: '🔗', user: '👤', briefcase: '💼',
+    grad: '🎓', award: '🏆', layers: '🚀', globe: '🌐', heart: '💞', users: '👨‍👩‍👧‍👦',
+    sparkles: '✨', ring: '💍', cake: '🎂', clock: '🕒', ruler: '📏', blood: '🩸',
+    om: '🕉️', star: '♈', diet: '🥗', palette: '🎨', home: '🏡',
+  };
+
+  const WORD_FONT_MAP = {
+    sans: "'Segoe UI', Calibri, Arial, sans-serif",
+    jakarta: "'Segoe UI', Calibri, Arial, sans-serif",
+    poppins: "'Century Gothic', 'Segoe UI', Arial, sans-serif",
+    lato: "Calibri, 'Segoe UI', Arial, sans-serif",
+    dmsans: "'Segoe UI', Arial, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    playfair: "Georgia, 'Times New Roman', serif",
+    merriweather: "Georgia, Cambria, 'Times New Roman', serif",
+    garamond: "Garamond, Georgia, 'Times New Roman', serif",
   };
 
   const SAMPLE_RESUME = {
@@ -86,7 +232,7 @@
     website: 'linkedin.com/in/aaravsharma',
     summary:
       'Product-focused Principal Engineer with 7+ years of experience architecting high-throughput web platforms, mentoring engineering teams, and delivering measurable business impact across SaaS and fintech.',
-    skills: 'System Architecture, TypeScript, React, Node.js, Python, PostgreSQL, Kubernetes, AWS, GraphQL',
+    skills: 'Frontend: TypeScript, React, Next.js, Tailwind CSS\nBackend & Cloud: Node.js, Python, PostgreSQL, Kubernetes, AWS',
     certifications: 'AWS Certified Solutions Architect, Certified Kubernetes Administrator (CKA)',
     languages: 'English (Native), Hindi (Fluent)',
     experience: [
@@ -118,9 +264,11 @@
         desc: 'Open-source distributed latency & health monitor built with Node.js, OpenTelemetry, and WebSockets.',
       },
     ],
+    customSections: [],
   };
 
   const SAMPLE_BIODATA = {
+    lang: 'en',
     invocation: '|| श्री गणेशाय नमः ||',
     docTitle: 'MARRIAGE BIODATA',
     fullName: 'Ananya Verma',
@@ -135,6 +283,7 @@
     religion: 'Hindu / Kayastha',
     horoscope: 'Kashyap Gotra | Simha Rashi | Magha',
     manglik: 'Non-Manglik',
+    kundali: 'Antya Nadi | Dev Gan',
     diet: 'Vegetarian, Non-smoker',
     hobbies: 'Classical Music, Travelling, Literature, Photography',
     about:
@@ -148,6 +297,8 @@
     fatherOcc: 'Retired Chief Bank Manager (SBI)',
     motherName: 'Mrs. Sunita Verma',
     motherOcc: 'Homemaker',
+    maternalUncle: 'Mr. Suresh Gupta (Business, New Delhi)',
+    grandparents: 'Late Shri K.L. Verma & Smt. Kamala Verma',
     siblingsList: [
       {
         relation: 'Younger Brother',
@@ -165,68 +316,174 @@
     address: 'Malviya Nagar, Jaipur, Rajasthan',
   };
 
+  const SAMPLE_COVER = {
+    date: 'November 30, 2026',
+    recipientName: 'Ms. Priya Nair',
+    recipientTitle: 'VP of Engineering',
+    company: 'Acme Cloud Corp',
+    companyAddress: 'Bengaluru, India',
+    subject: 'Application for Principal Full-Stack Architect',
+    salutation: 'Dear Ms. Nair,',
+    body:
+      'I am excited to apply for the Principal Full-Stack Architect position at Acme Cloud Corp. With over 7 years of experience designing resilient distributed systems and leading high-performing product teams, I have consistently delivered platforms that scale reliably while accelerating developer velocity.\n\nIn my current role at NovaTech Solutions, I spearheaded our transition to an event-driven architecture and micro-frontends—reducing p95 API latency by 42% and mentoring 12 engineers across 8 core repositories. Previously at PixelCraft Labs, I architected real-time analytics dashboards serving over 1.2M monthly active users.\n\nI would welcome the opportunity to bring this blend of technical depth, cloud cost optimization, and collaborative leadership to Acme Cloud Corp. Thank you for your time and consideration.',
+    closing: 'Sincerely,',
+  };
+
   const EMPTY_RESUME = {
-    fullName: '',
-    title: '',
-    email: '',
-    phone: '',
-    location: '',
-    website: '',
-    summary: '',
-    skills: '',
-    certifications: '',
-    languages: '',
-    experience: [],
-    education: [],
-    projects: [],
+    fullName: '', title: '', email: '', phone: '', location: '', website: '',
+    summary: '', skills: '', certifications: '', languages: '',
+    experience: [], education: [], projects: [], customSections: [],
   };
 
   const EMPTY_BIODATA = {
-    invocation: '|| श्री गणेशाय नमः ||',
-    docTitle: 'MARRIAGE BIODATA',
-    fullName: '',
-    dob: '',
-    age: '',
-    tob: '',
-    pob: '',
-    height: '',
-    complexion: '',
-    bloodGroup: '',
-    motherTongue: '',
-    religion: '',
-    horoscope: '',
-    manglik: '',
-    diet: '',
-    hobbies: '',
-    about: '',
-    education: '',
-    occupation: '',
-    company: '',
-    income: '',
-    workLocation: '',
-    fatherName: '',
-    fatherOcc: '',
-    motherName: '',
-    motherOcc: '',
-    siblingsList: [],
-    familyType: '',
-    partnerPref: '',
-    contactPerson: '',
-    contactPhone: '',
-    contactEmail: '',
-    address: '',
+    lang: 'en', invocation: '|| श्री गणेशाय नमः ||', docTitle: 'MARRIAGE BIODATA',
+    fullName: '', dob: '', age: '', tob: '', pob: '', height: '', complexion: '',
+    bloodGroup: '', motherTongue: '', religion: '', horoscope: '', manglik: '', kundali: '',
+    diet: '', hobbies: '', about: '', education: '', occupation: '', company: '',
+    income: '', workLocation: '', fatherName: '', fatherOcc: '', motherName: '',
+    motherOcc: '', maternalUncle: '', grandparents: '', siblingsList: [],
+    familyType: '', partnerPref: '', contactPerson: '', contactPhone: '',
+    contactEmail: '', address: '',
   };
 
-  let state = loadState();
+  const EMPTY_COVER = {
+    date: '', recipientName: '', recipientTitle: '', company: '',
+    companyAddress: '', subject: '', salutation: 'Dear Hiring Manager,',
+    body: '', closing: 'Sincerely,',
+  };
+
+  function createDefaultState() {
+    return {
+      mode: 'resume',
+      layout: { resume: 'two-col', biodata: 'royal', cover: 'executive' },
+      theme: { resume: 'theme-navy', biodata: 'theme-royal', cover: 'theme-navy' },
+      font: 'sans',
+      iconStyle: 'svg',
+      density: 'normal',
+      customColor: '',
+      showPhoto: { resume: true, biodata: true, cover: false },
+      photoShape: 'rounded',
+      photoPosition: 'right',
+      photoData: '',
+      showQr: false,
+      qrText: 'https://linkedin.com/in/aaravsharma',
+      resume: structuredClone(SAMPLE_RESUME),
+      biodata: structuredClone(SAMPLE_BIODATA),
+      cover: structuredClone(SAMPLE_COVER),
+    };
+  }
+
+  function normalizeState(s) {
+    const def = createDefaultState();
+    const merged = { ...def, ...s };
+    merged.layout = { ...def.layout, ...(s?.layout || {}) };
+    merged.theme = { ...def.theme, ...(s?.theme || {}) };
+    if (typeof merged.showPhoto === 'boolean') {
+      merged.showPhoto = { resume: merged.showPhoto, biodata: merged.showPhoto, cover: false };
+    } else {
+      merged.showPhoto = { ...def.showPhoto, ...(merged.showPhoto || {}) };
+    }
+    merged.resume = { ...def.resume, ...(s?.resume || {}) };
+    if (!Array.isArray(merged.resume.customSections)) merged.resume.customSections = [];
+    merged.biodata = { ...def.biodata, ...(s?.biodata || {}) };
+    if (!Array.isArray(merged.biodata.siblingsList)) merged.biodata.siblingsList = [];
+    merged.cover = { ...def.cover, ...(s?.cover || {}) };
+    return merged;
+  }
+
+  // Profiles & Undo/Redo
+  let profileStore = loadProfileStore();
+  let state = normalizeState(getActiveProfile().data);
+  let historyStack = [];
+  let redoStack = [];
+  let historyTimer;
   let zoom = 1;
 
+  function loadProfileStore() {
+    try {
+      const raw = localStorage.getItem(PROFILES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.profiles) && parsed.profiles.length) return parsed;
+      }
+      const legacy = localStorage.getItem(STORAGE_KEY);
+      const initialData = legacy ? normalizeState(JSON.parse(legacy)) : createDefaultState();
+      return {
+        activeId: 'default',
+        profiles: [{ id: 'default', name: 'Default Profile', data: initialData }],
+      };
+    } catch (_) {
+      return {
+        activeId: 'default',
+        profiles: [{ id: 'default', name: 'Default Profile', data: createDefaultState() }],
+      };
+    }
+  }
+
+  function getActiveProfile() {
+    return (
+      profileStore.profiles.find((p) => p.id === profileStore.activeId) ||
+      profileStore.profiles[0]
+    );
+  }
+
+  function persistProfiles() {
+    const active = getActiveProfile();
+    if (active) active.data = state;
+    try {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profileStore));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // Ignore quota errors
+    }
+  }
+
+  function pushHistorySnapshot(snapshotStr) {
+    if (historyStack[historyStack.length - 1] === snapshotStr) return;
+    historyStack.push(snapshotStr);
+    if (historyStack.length > 35) historyStack.shift();
+    redoStack = [];
+    updateUndoRedoButtons();
+  }
+
+  let lastSavedSnapshot = JSON.stringify(state);
+  function saveState(recordHistory = true) {
+    const currentStr = JSON.stringify(state);
+    if (recordHistory && currentStr !== lastSavedSnapshot) {
+      const prev = lastSavedSnapshot;
+      clearTimeout(historyTimer);
+      historyTimer = setTimeout(() => {
+        pushHistorySnapshot(prev);
+        lastSavedSnapshot = JSON.stringify(state);
+      }, 280);
+    }
+    persistProfiles();
+  }
+
+  function updateUndoRedoButtons() {
+    const u = document.getElementById('btnUndo');
+    const r = document.getElementById('btnRedo');
+    if (u) u.disabled = historyStack.length === 0;
+    if (r) r.disabled = redoStack.length === 0;
+  }
+
+  // DOM References
   const docPreview = document.getElementById('documentPreview');
+  const a4Stage = document.getElementById('a4Stage');
   const a4Wrapper = document.getElementById('a4Wrapper');
+  const previewScroll = document.getElementById('previewScroll');
+  const workspaceEl = document.querySelector('.workspace');
+  const profileSelect = document.getElementById('profileSelect');
   const layoutSelect = document.getElementById('layoutSelect');
   const themeSelect = document.getElementById('themeSelect');
   const fontSelect = document.getElementById('fontSelect');
   const iconStyleSelect = document.getElementById('iconStyleSelect');
+  const densitySelect = document.getElementById('densitySelect');
+  const customColorPicker = document.getElementById('customColorPicker');
   const togglePhoto = document.getElementById('togglePhoto');
+  const toggleQr = document.getElementById('toggleQr');
+  const qrInputRow = document.getElementById('qrInputRow');
+  const qrTextInput = document.getElementById('qrTextInput');
   const photoShape = document.getElementById('photoShape');
   const photoPosition = document.getElementById('photoPosition');
   const photoInput = document.getElementById('photoInput');
@@ -236,28 +493,6 @@
   const emojiChips = document.getElementById('emojiChips');
   const toastEl = document.getElementById('toast');
 
-  function loadState() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch (_) {
-      // Ignore storage errors
-    }
-    return {
-      mode: 'resume',
-      layout: { resume: 'two-col', biodata: 'royal' },
-      theme: { resume: 'theme-navy', biodata: 'theme-royal' },
-      font: 'sans',
-      iconStyle: 'svg',
-      showPhoto: { resume: true, biodata: true },
-      photoShape: 'rounded',
-      photoPosition: 'right',
-      photoData: '',
-      resume: structuredClone(SAMPLE_RESUME),
-      biodata: structuredClone(SAMPLE_BIODATA),
-    };
-  }
-
   function isPhotoEnabled() {
     if (typeof state.showPhoto === 'boolean') return state.showPhoto;
     return state.showPhoto?.[state.mode] !== false;
@@ -265,17 +500,9 @@
 
   function setPhotoEnabled(val) {
     if (typeof state.showPhoto !== 'object' || state.showPhoto === null) {
-      state.showPhoto = { resume: Boolean(state.showPhoto), biodata: Boolean(state.showPhoto) };
+      state.showPhoto = { resume: Boolean(state.showPhoto), biodata: Boolean(state.showPhoto), cover: false };
     }
     state.showPhoto[state.mode] = val;
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {
-      // Ignore quota errors
-    }
   }
 
   function escapeHtml(str) {
@@ -290,12 +517,10 @@
   function renderIcon(key, forWord = false) {
     if (state.iconStyle === 'none') return '';
     if (state.iconStyle === 'emoji' || forWord) {
-      if (state.iconStyle === 'none') return '';
       if (state.iconStyle === 'emoji') {
         const em = EMOJI_MAP[key];
         return em ? `${em} ` : '';
       }
-      // For Word export in 'svg' mode, keep clean minimal text without raw emojis
       if (forWord) return '';
     }
     const svg = SVG_ICONS[key];
@@ -313,16 +538,23 @@
   // =========================================
   // Controls & Form Sync
   // =========================================
+  function populateProfileSelect() {
+    profileSelect.innerHTML = profileStore.profiles
+      .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`)
+      .join('');
+    profileSelect.value = profileStore.activeId;
+  }
+
   function populateSelects() {
     layoutSelect.innerHTML = LAYOUTS[state.mode]
       .map((l) => `<option value="${l.id}">${l.label}</option>`)
       .join('');
-    layoutSelect.value = state.layout[state.mode];
+    layoutSelect.value = state.layout[state.mode] || LAYOUTS[state.mode][0].id;
 
     themeSelect.innerHTML = THEMES[state.mode]
       .map((t) => `<option value="${t.id}">${t.label}</option>`)
       .join('');
-    themeSelect.value = state.theme[state.mode];
+    themeSelect.value = state.theme[state.mode] || THEMES[state.mode][0].id;
   }
 
   function populateEmojiBar() {
@@ -338,16 +570,29 @@
     document.querySelectorAll('[data-b]').forEach((el) => {
       el.value = state.biodata[el.dataset.b] || '';
     });
+    document.querySelectorAll('[data-c]').forEach((el) => {
+      el.value = state.cover[el.dataset.c] || '';
+    });
     document.getElementById('invocationPreset').value = state.biodata.invocation ?? '';
+    document.getElementById('bioLangSelect').value = state.biodata.lang || 'en';
 
     renderRepeatableList('experience', state.resume.experience);
     renderRepeatableList('education', state.resume.education);
     renderRepeatableList('project', state.resume.projects);
+    renderRepeatableList('custom', state.resume.customSections || []);
     renderSiblingsList(state.biodata.siblingsList || []);
 
     fontSelect.value = state.font;
     iconStyleSelect.value = state.iconStyle;
+    densitySelect.value = state.density || 'normal';
+    const themeObj = THEMES[state.mode].find((t) => t.id === state.theme[state.mode]) || THEMES[state.mode][0];
+    customColorPicker.value = state.customColor || themeObj.primary;
+
     togglePhoto.checked = isPhotoEnabled();
+    toggleQr.checked = Boolean(state.showQr);
+    qrTextInput.value = state.qrText || '';
+    qrInputRow.style.display = state.showQr ? '' : 'none';
+
     photoShape.value = state.photoShape || 'rounded';
     if (photoPosition) photoPosition.value = state.photoPosition || 'right';
     if (photoUrlInput) {
@@ -355,20 +600,19 @@
     }
     updatePhotoSectionVisibility();
     updateEditorPhotoPreview();
+    updateAtsMeter();
   }
 
   function updatePhotoSectionVisibility() {
     const photoSection = document.getElementById('photoSection');
-    if (photoSection) {
-      photoSection.style.opacity = isPhotoEnabled() ? '1' : '0.65';
-    }
+    if (photoSection) photoSection.style.opacity = isPhotoEnabled() ? '1' : '0.65';
   }
 
   function updateEditorPhotoPreview() {
     if (state.photoData) {
       editorPhotoPreview.innerHTML = `<img src="${state.photoData}" alt="Profile" />`;
     } else {
-      editorPhotoPreview.innerHTML = `<span>${state.mode === 'resume' ? '👤' : '💐'}</span>`;
+      editorPhotoPreview.innerHTML = `<span>${state.mode === 'biodata' ? '💐' : '👤'}</span>`;
     }
     editorPhotoPreview.style.borderRadius =
       state.photoShape === 'circle' ? '50%' : state.photoShape === 'portrait' ? '6px' : '12px';
@@ -383,25 +627,83 @@
     });
     document.getElementById('resumeForm').classList.toggle('active', mode === 'resume');
     document.getElementById('biodataForm').classList.toggle('active', mode === 'biodata');
+    document.getElementById('coverForm').classList.toggle('active', mode === 'cover');
     previewBadge.textContent =
-      mode === 'resume' ? 'Professional Resume Preview' : 'Marriage Biodata Preview';
+      mode === 'resume'
+        ? 'Professional Resume Preview'
+        : mode === 'biodata'
+        ? 'Marriage Biodata Preview'
+        : 'Cover Letter Preview';
 
     populateSelects();
     populateEmojiBar();
     togglePhoto.checked = isPhotoEnabled();
     updatePhotoSectionVisibility();
     updateEditorPhotoPreview();
-    saveState();
+    saveState(false);
     renderPreview();
   }
 
   // =========================================
-  // Repeatable Resume Sections
+  // ATS Completeness Meter
+  // =========================================
+  function updateAtsMeter() {
+    const r = state.resume;
+    let score = 0;
+    const missing = [];
+
+    if (r.fullName && r.email && r.phone) score += 20;
+    else missing.push('contact info');
+
+    if (r.title && r.summary && r.summary.length > 40) score += 20;
+    else missing.push('headline & summary');
+
+    if (r.experience.length > 0 && r.experience.some((e) => e.desc && /\d/.test(e.desc))) {
+      score += 25;
+    } else if (r.experience.length > 0) {
+      score += 15;
+      missing.push('metrics (%) in experience');
+    } else {
+      missing.push('work experience');
+    }
+
+    if (r.education.length > 0) score += 15;
+    else missing.push('education');
+
+    const skillCount = (r.skills || '').split(/[,\n]/).filter((s) => s.trim()).length;
+    if (skillCount >= 5) score += 20;
+    else if (skillCount > 0) {
+      score += 10;
+      missing.push('more skills (5+)');
+    } else {
+      missing.push('skills');
+    }
+
+    const bar = document.getElementById('atsScoreBar');
+    const txt = document.getElementById('atsScoreText');
+    const hint = document.getElementById('atsHint');
+    if (bar && txt && hint) {
+      txt.textContent = `${score}%`;
+      bar.style.width = `${score}%`;
+      bar.style.background = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
+      hint.textContent = missing.length
+        ? `Tip: Add ${missing.slice(0, 2).join(' & ')} to boost ATS readiness.`
+        : 'Strong ATS-ready profile!';
+    }
+  }
+
+  // =========================================
+  // Repeatable Sections & Siblings
   // =========================================
   function renderRepeatableList(type, items) {
-    const containerId =
-      type === 'experience' ? 'experienceList' : type === 'education' ? 'educationList' : 'projectList';
-    const container = document.getElementById(containerId);
+    const map = {
+      experience: 'experienceList',
+      education: 'educationList',
+      project: 'projectList',
+      custom: 'customSectionList',
+    };
+    const container = document.getElementById(map[type]);
+    if (!container) return;
 
     container.innerHTML = items
       .map((item, idx) => {
@@ -415,10 +717,7 @@
         if (type === 'experience') {
           return `
             <div class="repeat-card" data-type="experience" data-idx="${idx}">
-              <div class="repeat-card-head">
-                <span>Position #${idx + 1}</span>
-                ${moveControls}
-              </div>
+              <div class="repeat-card-head"><span>Position #${idx + 1}</span>${moveControls}</div>
               <div class="grid-2">
                 <div class="field"><label>Role / Title</label><input type="text" data-field="role" value="${escapeHtml(item.role)}" placeholder="Software Engineer" /></div>
                 <div class="field"><label>Duration</label><input type="text" data-field="duration" value="${escapeHtml(item.duration)}" placeholder="2022 – Present" /></div>
@@ -430,10 +729,7 @@
         if (type === 'education') {
           return `
             <div class="repeat-card" data-type="education" data-idx="${idx}">
-              <div class="repeat-card-head">
-                <span>Education #${idx + 1}</span>
-                ${moveControls}
-              </div>
+              <div class="repeat-card-head"><span>Education #${idx + 1}</span>${moveControls}</div>
               <div class="grid-2">
                 <div class="field span-2"><label>Degree / Program</label><input type="text" data-field="degree" value="${escapeHtml(item.degree)}" placeholder="B.Tech in Computer Science" /></div>
                 <div class="field"><label>Institution</label><input type="text" data-field="school" value="${escapeHtml(item.school)}" placeholder="University Name" /></div>
@@ -442,12 +738,19 @@
               </div>
             </div>`;
         }
+        if (type === 'custom') {
+          return `
+            <div class="repeat-card" data-type="custom" data-idx="${idx}">
+              <div class="repeat-card-head"><span>Custom Section #${idx + 1}</span>${moveControls}</div>
+              <div class="grid-2">
+                <div class="field span-2"><label>Section Title</label><input type="text" data-field="title" value="${escapeHtml(item.title)}" placeholder="e.g., Publications, Volunteer Work, Awards" /></div>
+                <div class="field span-2"><label>Details / Bullets</label><textarea rows="2" data-field="content" placeholder="• Details...">${escapeHtml(item.content)}</textarea></div>
+              </div>
+            </div>`;
+        }
         return `
           <div class="repeat-card" data-type="project" data-idx="${idx}">
-            <div class="repeat-card-head">
-              <span>Project #${idx + 1}</span>
-              ${moveControls}
-            </div>
+            <div class="repeat-card-head"><span>Project #${idx + 1}</span>${moveControls}</div>
             <div class="grid-2">
               <div class="field"><label>Project Title</label><input type="text" data-field="name" value="${escapeHtml(item.name)}" placeholder="Project Name" /></div>
               <div class="field"><label>Link / Reference</label><input type="text" data-field="link" value="${escapeHtml(item.link)}" placeholder="github.com/..." /></div>
@@ -471,10 +774,7 @@
           </div>`;
         return `
           <div class="repeat-card" data-sib-idx="${idx}">
-            <div class="repeat-card-head">
-              <span>Sibling #${idx + 1}</span>
-              ${moveControls}
-            </div>
+            <div class="repeat-card-head"><span>Sibling #${idx + 1}</span>${moveControls}</div>
             <div class="grid-2">
               <div class="field">
                 <label>Relation</label>
@@ -492,14 +792,8 @@
                     .join('')}
                 </select>
               </div>
-              <div class="field span-2">
-                <label>Name</label>
-                <input type="text" data-sib-field="name" value="${escapeHtml(item.name)}" placeholder="e.g., Rohan Verma" />
-              </div>
-              <div class="field span-2">
-                <label>Education / Occupation / Details</label>
-                <input type="text" data-sib-field="details" value="${escapeHtml(item.details)}" placeholder="e.g., Software Engineer at Microsoft" />
-              </div>
+              <div class="field span-2"><label>Name</label><input type="text" data-sib-field="name" value="${escapeHtml(item.name)}" placeholder="e.g., Rohan Verma" /></div>
+              <div class="field span-2"><label>Education / Occupation / Details</label><input type="text" data-sib-field="details" value="${escapeHtml(item.details)}" placeholder="e.g., Software Engineer at Microsoft" /></div>
             </div>
           </div>`;
       })
@@ -520,34 +814,108 @@
         return [label, parts.join(' ')];
       });
     }
-    if (b.siblings) {
-      return [['Siblings', b.siblings]];
-    }
+    if (b.siblings) return [['Siblings', b.siblings]];
     return [];
+  }
+
+  // =========================================
+  // QR Code & Skill Helpers
+  // =========================================
+  function generateQrDataUrl(text) {
+    const clean = (text || '').trim();
+    if (!state.showQr || !clean || typeof window.qrcode !== 'function') return '';
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(clean);
+      qr.make();
+      return qr.createDataURL(4, 0);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function buildQrBlockHtml() {
+    const url = generateQrDataUrl(state.qrText);
+    if (!url) return '';
+    return `
+      <div class="doc-qr-wrap">
+        <img src="${url}" alt="QR Code" />
+        <div class="doc-qr-caption">
+          <strong>Scan to Connect</strong><br/>
+          <span>${escapeHtml(state.qrText)}</span>
+        </div>
+      </div>`;
+  }
+
+  function parseSkills(skillsStr) {
+    const lines = (skillsStr || '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const hasGroups = lines.some((l) => l.includes(':'));
+    if (hasGroups) {
+      return {
+        grouped: true,
+        groups: lines.map((line) => {
+          const idx = line.indexOf(':');
+          if (idx > 0) {
+            return {
+              label: line.slice(0, idx).trim(),
+              items: line.slice(idx + 1).split(',').map((s) => s.trim()).filter(Boolean),
+            };
+          }
+          return { label: '', items: line.split(',').map((s) => s.trim()).filter(Boolean) };
+        }),
+      };
+    }
+    return {
+      grouped: false,
+      items: (skillsStr || '').split(',').map((s) => s.trim()).filter(Boolean),
+    };
   }
 
   // =========================================
   // Live A4 Preview Renderer
   // =========================================
   function renderPreview() {
-    const themeClass = state.theme[state.mode];
+    const themeClass = state.theme[state.mode] || 'theme-navy';
     const fontClass = `font-${state.font}`;
-    docPreview.className = `a4-page ${themeClass} ${fontClass}`;
+    const densityClass = `density-${state.density || 'normal'}`;
+    docPreview.className = `a4-page ${themeClass} ${fontClass} ${densityClass}`;
+
+    if (state.customColor) {
+      docPreview.style.setProperty('--doc-primary', state.customColor);
+      docPreview.style.setProperty('--doc-accent', state.customColor);
+      docPreview.style.setProperty('--doc-sidebar-bg', state.customColor);
+    } else {
+      docPreview.style.removeProperty('--doc-primary');
+      docPreview.style.removeProperty('--doc-accent');
+      docPreview.style.removeProperty('--doc-sidebar-bg');
+    }
 
     if (state.mode === 'resume') {
       docPreview.innerHTML =
         state.layout.resume === 'two-col' ? buildResumeTwoColHtml() : buildResumeClassicHtml();
-    } else {
+    } else if (state.mode === 'biodata') {
       docPreview.innerHTML = buildBiodataHtml();
+    } else {
+      docPreview.innerHTML = buildCoverLetterHtml();
     }
     updatePageOverflowIndicator();
+    updateStageDimensions();
+  }
+
+  function updateStageDimensions() {
+    if (!a4Stage || !docPreview) return;
+    const w = docPreview.offsetWidth || 794;
+    const h = docPreview.offsetHeight || 1123;
+    a4Stage.style.width = `${Math.round(w * zoom)}px`;
+    a4Stage.style.height = `${Math.round(h * zoom)}px`;
   }
 
   function updatePageOverflowIndicator() {
     const existing = docPreview.querySelector('.a4-page-break');
     if (existing) existing.remove();
-
-    // 297mm at 96dpi is ~1122.5px; measure actual rendered height
     const onePagePx = 1123;
     const isOverflow = docPreview.scrollHeight > onePagePx + 4;
     if (isOverflow) {
@@ -569,10 +937,7 @@
 
   function buildResumeTwoColHtml() {
     const r = state.resume;
-    const skillsArr = (r.skills || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const parsedSkills = parseSkills(r.skills);
 
     const contacts = [
       r.email ? `<div class="sidebar-contact-item">${renderIcon('mail')}<span>${escapeHtml(r.email)}</span></div>` : '',
@@ -581,48 +946,31 @@
       r.website ? `<div class="sidebar-contact-item">${renderIcon('link')}<span>${escapeHtml(r.website)}</span></div>` : '',
     ].filter(Boolean);
 
+    const skillsHtml = parsedSkills.grouped
+      ? parsedSkills.groups
+          .map(
+            (g) => `
+          <div class="sidebar-skill-group">
+            ${g.label ? `<div class="sidebar-skill-group-title">${escapeHtml(g.label)}</div>` : ''}
+            <div class="sidebar-skill-list">
+              ${g.items.map((s) => `<span class="sidebar-skill-tag">${escapeHtml(s)}</span>`).join('')}
+            </div>
+          </div>`
+          )
+          .join('')
+      : `<div class="sidebar-skill-list">${parsedSkills.items
+          .map((s) => `<span class="sidebar-skill-tag">${escapeHtml(s)}</span>`)
+          .join('')}</div>`;
+
     return `
       <div class="resume-two-col ${state.photoPosition === 'right' ? 'photo-right' : ''}">
         <aside class="resume-sidebar">
           ${isPhotoEnabled() && state.photoData ? `<div class="sidebar-photo-wrap">${buildPhotoTag()}</div>` : ''}
-
-          ${
-            contacts.length
-              ? `<div>
-                  <h3 class="sidebar-section-title">${renderIcon('user')}Contact</h3>
-                  <div class="sidebar-contact-list">${contacts.join('')}</div>
-                </div>`
-              : ''
-          }
-
-          ${
-            skillsArr.length
-              ? `<div>
-                  <h3 class="sidebar-section-title">${renderIcon('award')}Core Skills</h3>
-                  <div class="sidebar-skill-list">
-                    ${skillsArr.map((s) => `<span class="sidebar-skill-tag">${escapeHtml(s)}</span>`).join('')}
-                  </div>
-                </div>`
-              : ''
-          }
-
-          ${
-            r.certifications
-              ? `<div>
-                  <h3 class="sidebar-section-title">${renderIcon('sparkles')}Certifications</h3>
-                  <p class="sidebar-text">${escapeHtml(r.certifications)}</p>
-                </div>`
-              : ''
-          }
-
-          ${
-            r.languages
-              ? `<div>
-                  <h3 class="sidebar-section-title">${renderIcon('globe')}Languages</h3>
-                  <p class="sidebar-text">${escapeHtml(r.languages)}</p>
-                </div>`
-              : ''
-          }
+          ${contacts.length ? `<div><h3 class="sidebar-section-title">${renderIcon('user')}Contact</h3><div class="sidebar-contact-list">${contacts.join('')}</div></div>` : ''}
+          ${(parsedSkills.grouped ? parsedSkills.groups.length : parsedSkills.items.length) ? `<div><h3 class="sidebar-section-title">${renderIcon('award')}Core Skills</h3>${skillsHtml}</div>` : ''}
+          ${r.certifications ? `<div><h3 class="sidebar-section-title">${renderIcon('sparkles')}Certifications</h3><p class="sidebar-text">${escapeHtml(r.certifications)}</p></div>` : ''}
+          ${r.languages ? `<div><h3 class="sidebar-section-title">${renderIcon('globe')}Languages</h3><p class="sidebar-text">${escapeHtml(r.languages)}</p></div>` : ''}
+          ${buildQrBlockHtml()}
         </aside>
 
         <div class="resume-main">
@@ -630,22 +978,13 @@
             <h1>${escapeHtml(r.fullName || 'Your Name')}</h1>
             ${r.title ? `<div class="resume-main-title">${escapeHtml(r.title)}</div>` : ''}
           </header>
-
-          ${
-            r.summary
-              ? `<section class="doc-section">
-                  <h2 class="doc-section-title">${renderIcon('user')}Executive Summary</h2>
-                  <p class="doc-summary">${escapeHtml(r.summary)}</p>
-                </section>`
-              : ''
-          }
-
+          ${r.summary ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('user')}Executive Summary</h2><p class="doc-summary">${escapeHtml(r.summary)}</p></section>` : ''}
           ${buildExperienceSection(r.experience)}
           ${buildEducationSection(r.education)}
           ${buildProjectsSection(r.projects)}
+          ${buildCustomSectionsHtml(r.customSections)}
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function buildResumeClassicHtml() {
@@ -657,10 +996,17 @@
       r.website ? `<span class="contact-item">${renderIcon('link')}${escapeHtml(r.website)}</span>` : '',
     ].filter(Boolean);
 
-    const skillsArr = (r.skills || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const parsedSkills = parseSkills(r.skills);
+    const skillsHtml = parsedSkills.grouped
+      ? parsedSkills.groups
+          .map(
+            (g) =>
+              `<div class="skill-group-row">${g.label ? `<span class="skill-group-label">${escapeHtml(g.label)}: </span>` : ''}${escapeHtml(g.items.join(', '))}</div>`
+          )
+          .join('')
+      : `<div class="skill-pills">${parsedSkills.items
+          .map((s) => `<span class="skill-pill">${escapeHtml(s)}</span>`)
+          .join('')}</div>`;
 
     return `
       <div class="doc-resume-classic">
@@ -672,43 +1018,15 @@
           </div>
           ${buildPhotoTag()}
         </header>
-
-        ${
-          r.summary
-            ? `<section class="doc-section">
-                <h2 class="doc-section-title">${renderIcon('user')}Executive Summary</h2>
-                <p class="doc-summary">${escapeHtml(r.summary)}</p>
-              </section>`
-            : ''
-        }
-
+        ${r.summary ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('user')}Executive Summary</h2><p class="doc-summary">${escapeHtml(r.summary)}</p></section>` : ''}
         ${buildExperienceSection(r.experience)}
         ${buildEducationSection(r.education)}
-
-        ${
-          skillsArr.length
-            ? `<section class="doc-section">
-                <h2 class="doc-section-title">${renderIcon('award')}Core Competencies</h2>
-                <div class="skill-pills">
-                  ${skillsArr.map((s) => `<span class="skill-pill">${escapeHtml(s)}</span>`).join('')}
-                </div>
-              </section>`
-            : ''
-        }
-
+        ${(parsedSkills.grouped ? parsedSkills.groups.length : parsedSkills.items.length) ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('award')}Core Competencies</h2>${skillsHtml}</section>` : ''}
         ${buildProjectsSection(r.projects)}
-
-        ${
-          r.certifications || r.languages
-            ? `<section class="doc-section">
-                <h2 class="doc-section-title">${renderIcon('globe')}Additional Information</h2>
-                ${r.certifications ? `<p class="doc-entry-desc"><strong>Certifications:</strong> ${escapeHtml(r.certifications)}</p>` : ''}
-                ${r.languages ? `<p class="doc-entry-desc"><strong>Languages:</strong> ${escapeHtml(r.languages)}</p>` : ''}
-              </section>`
-            : ''
-        }
-      </div>
-    `;
+        ${buildCustomSectionsHtml(r.customSections)}
+        ${r.certifications || r.languages ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('globe')}Additional Information</h2>${r.certifications ? `<p class="doc-entry-desc"><strong>Certifications:</strong> ${escapeHtml(r.certifications)}</p>` : ''}${r.languages ? `<p class="doc-entry-desc"><strong>Languages:</strong> ${escapeHtml(r.languages)}</p>` : ''}</section>` : ''}
+        ${buildQrBlockHtml()}
+      </div>`;
   }
 
   function buildExperienceSection(items) {
@@ -773,142 +1091,161 @@
       </section>`;
   }
 
+  function buildCustomSectionsHtml(items) {
+    if (!items || !items.length) return '';
+    return items
+      .filter((c) => c.title || c.content)
+      .map(
+        (c) => `
+        <section class="doc-section">
+          <h2 class="doc-section-title">${renderIcon('sparkles')}${escapeHtml(c.title || 'Additional Section')}</h2>
+          <p class="doc-entry-desc">${escapeHtml(c.content)}</p>
+        </section>`
+      )
+      .join('');
+  }
+
   function bioRow(label, val, emojiKey = '') {
     if (!val) return '';
     const prefix = state.iconStyle === 'emoji' && EMOJI_MAP[emojiKey] ? `${EMOJI_MAP[emojiKey]} ` : '';
     return `
       <tr>
-        <td class="biodata-label">${prefix}${label}</td>
+        <td class="biodata-label">${prefix}${escapeHtml(label)}</td>
         <td class="biodata-value">${escapeHtml(val)}</td>
       </tr>`;
   }
 
   function buildBiodataHtml() {
     const b = state.biodata;
-    const isModern = state.layout.biodata === 'modern';
+    const t = BIO_I18N[b.lang || 'en'] || BIO_I18N.en;
+    const lay = state.layout.biodata;
+    const frameClass = lay === 'modern' ? 'modern' : lay === 'ornate' ? 'ornate' : '';
 
     const personalRows = [
-      bioRow('Date of Birth', b.dob, 'cake'),
-      bioRow('Age', b.age),
-      bioRow('Time of Birth', b.tob, 'clock'),
-      bioRow('Place of Birth', b.pob, 'pin'),
-      bioRow('Height', b.height, 'ruler'),
-      bioRow('Complexion', b.complexion),
-      bioRow('Blood Group', b.bloodGroup, 'blood'),
-      bioRow('Mother Tongue', b.motherTongue),
-      bioRow('Religion / Caste', b.religion, 'om'),
-      bioRow('Gotra / Horoscope', b.horoscope, 'star'),
-      bioRow('Manglik Status', b.manglik),
-      bioRow('Diet / Lifestyle', b.diet, 'diet'),
-      bioRow('Hobbies & Interests', b.hobbies, 'palette'),
-    ]
-      .filter(Boolean)
-      .join('');
+      bioRow(t.dob, b.dob, 'cake'),
+      bioRow(t.age, b.age),
+      bioRow(t.tob, b.tob, 'clock'),
+      bioRow(t.pob, b.pob, 'pin'),
+      bioRow(t.height, b.height, 'ruler'),
+      bioRow(t.complexion, b.complexion),
+      bioRow(t.bloodGroup, b.bloodGroup, 'blood'),
+      bioRow(t.motherTongue, b.motherTongue),
+      bioRow(t.religion, b.religion, 'om'),
+      bioRow(t.horoscope, b.horoscope, 'star'),
+      bioRow(t.manglik, b.manglik),
+      bioRow(t.kundali, b.kundali),
+      bioRow(t.diet, b.diet, 'diet'),
+      bioRow(t.hobbies, b.hobbies, 'palette'),
+    ].filter(Boolean).join('');
 
     const careerRows = [
-      bioRow('Highest Qualification', b.education, 'grad'),
-      bioRow('Occupation', b.occupation, 'briefcase'),
-      bioRow('Organization', b.company),
-      bioRow('Annual Income', b.income),
-      bioRow('Work Location', b.workLocation, 'pin'),
-    ]
-      .filter(Boolean)
-      .join('');
+      bioRow(t.education, b.education, 'grad'),
+      bioRow(t.occupation, b.occupation, 'briefcase'),
+      bioRow(t.company, b.company),
+      bioRow(t.income, b.income),
+      bioRow(t.workLocation, b.workLocation, 'pin'),
+    ].filter(Boolean).join('');
 
     const siblingRows = formatSiblingRows(b).map(([lbl, val]) => bioRow(lbl, val));
 
     const familyRows = [
-      bioRow("Father's Name", b.fatherName ? `${b.fatherName}${b.fatherOcc ? ` (${b.fatherOcc})` : ''}` : ''),
-      bioRow("Mother's Name", b.motherName ? `${b.motherName}${b.motherOcc ? ` (${b.motherOcc})` : ''}` : ''),
+      bioRow(t.fatherName, b.fatherName ? `${b.fatherName}${b.fatherOcc ? ` (${b.fatherOcc})` : ''}` : ''),
+      bioRow(t.motherName, b.motherName ? `${b.motherName}${b.motherOcc ? ` (${b.motherOcc})` : ''}` : ''),
       ...siblingRows,
-      bioRow('Family Type / Native', b.familyType, 'home'),
-    ]
-      .filter(Boolean)
-      .join('');
+      bioRow(t.maternalUncle, b.maternalUncle),
+      bioRow(t.grandparents, b.grandparents),
+      bioRow(t.familyType, b.familyType, 'home'),
+    ].filter(Boolean).join('');
 
     const contactRows = [
-      bioRow('Contact Person', b.contactPerson, 'user'),
-      bioRow('Phone Number', b.contactPhone, 'phone'),
-      bioRow('Email', b.contactEmail, 'mail'),
-      bioRow('Residential Address', b.address, 'pin'),
-    ]
-      .filter(Boolean)
-      .join('');
+      bioRow(t.contactPerson, b.contactPerson, 'user'),
+      bioRow(t.contactPhone, b.contactPhone, 'phone'),
+      bioRow(t.contactEmail, b.contactEmail, 'mail'),
+      bioRow(t.address, b.address, 'pin'),
+    ].filter(Boolean).join('');
+
+    const corners =
+      lay === 'ornate'
+        ? '<span class="ornate-corner tl"></span><span class="ornate-corner tr"></span><span class="ornate-corner bl"></span><span class="ornate-corner br"></span>'
+        : '';
 
     return `
       <div class="doc-biodata">
-        <div class="biodata-frame ${isModern ? 'modern' : ''}">
+        <div class="biodata-frame ${frameClass}">
+          ${corners}
           ${b.invocation ? `<div class="biodata-invocation">${escapeHtml(b.invocation)}</div>` : ''}
           <h1 class="biodata-main-title">${renderIcon('sparkles')}${escapeHtml(b.docTitle || 'MARRIAGE BIODATA')}</h1>
 
           <div class="biodata-hero ${state.photoPosition === 'left' ? 'photo-left' : ''}">
             <div>
               <h2 class="biodata-hero-name">${escapeHtml(b.fullName || 'Your Name')}</h2>
-              <p class="biodata-hero-tagline">
-                ${[b.age, b.height, b.occupation].filter(Boolean).map(escapeHtml).join('  •  ')}
-              </p>
+              <p class="biodata-hero-tagline">${[b.age, b.height, b.occupation].filter(Boolean).map(escapeHtml).join('  •  ')}</p>
               ${b.about ? `<p class="biodata-about">${escapeHtml(b.about)}</p>` : ''}
             </div>
             ${buildPhotoTag()}
           </div>
 
-          ${
-            personalRows
-              ? `<section class="doc-section">
-                  <h2 class="doc-section-title">${renderIcon('user')}Personal Details</h2>
-                  <table class="biodata-table">${personalRows}</table>
-                </section>`
-              : ''
-          }
-
-          ${
-            careerRows
-              ? `<section class="doc-section">
-                  <h2 class="doc-section-title">${renderIcon('grad')}Education &amp; Career</h2>
-                  <table class="biodata-table">${careerRows}</table>
-                </section>`
-              : ''
-          }
-
-          ${
-            familyRows
-              ? `<section class="doc-section">
-                  <h2 class="doc-section-title">${renderIcon('users')}Family Background</h2>
-                  <table class="biodata-table">${familyRows}</table>
-                </section>`
-              : ''
-          }
-
-          ${
-            b.partnerPref
-              ? `<section class="doc-section">
-                  <h2 class="doc-section-title">${renderIcon('heart')}Partner Preferences</h2>
-                  <div class="biodata-pref-box">${escapeHtml(b.partnerPref)}</div>
-                </section>`
-              : ''
-          }
-
-          ${
-            contactRows
-              ? `<section class="doc-section" style="margin-bottom:0;">
-                  <h2 class="doc-section-title">${renderIcon('phone')}Contact Details</h2>
-                  <table class="biodata-table">${contactRows}</table>
-                </section>`
-              : ''
-          }
+          ${personalRows ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('user')}${t.personal}</h2><table class="biodata-table">${personalRows}</table></section>` : ''}
+          ${careerRows ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('grad')}${t.career}</h2><table class="biodata-table">${careerRows}</table></section>` : ''}
+          ${familyRows ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('users')}${t.family}</h2><table class="biodata-table">${familyRows}</table></section>` : ''}
+          ${b.partnerPref ? `<section class="doc-section"><h2 class="doc-section-title">${renderIcon('heart')}${t.partner}</h2><div class="biodata-pref-box">${escapeHtml(b.partnerPref)}</div></section>` : ''}
+          ${contactRows ? `<section class="doc-section" style="margin-bottom:0;"><h2 class="doc-section-title">${renderIcon('phone')}${t.contact}</h2><table class="biodata-table">${contactRows}</table></section>` : ''}
+          ${buildQrBlockHtml()}
         </div>
-      </div>
-    `;
+      </div>`;
+  }
+
+  function buildCoverLetterHtml() {
+    const r = state.resume;
+    const c = state.cover;
+    const contacts = [
+      r.email ? `<span class="contact-item">${renderIcon('mail')}${escapeHtml(r.email)}</span>` : '',
+      r.phone ? `<span class="contact-item">${renderIcon('phone')}${escapeHtml(r.phone)}</span>` : '',
+      r.location ? `<span class="contact-item">${renderIcon('pin')}${escapeHtml(r.location)}</span>` : '',
+      r.website ? `<span class="contact-item">${renderIcon('link')}${escapeHtml(r.website)}</span>` : '',
+    ].filter(Boolean);
+
+    return `
+      <div class="doc-cover">
+        <header class="resume-header ${state.photoPosition === 'left' ? 'photo-left' : ''}">
+          <div class="resume-header-text">
+            <h1>${escapeHtml(r.fullName || 'Your Name')}</h1>
+            ${r.title ? `<div class="resume-subtitle">${escapeHtml(r.title)}</div>` : ''}
+            ${contacts.length ? `<div class="resume-contact-bar">${contacts.join('')}</div>` : ''}
+          </div>
+          ${buildPhotoTag()}
+        </header>
+
+        <div class="cover-meta">
+          <div class="cover-recipient">
+            ${c.recipientName ? `<p><strong>${escapeHtml(c.recipientName)}</strong></p>` : ''}
+            ${c.recipientTitle ? `<p>${escapeHtml(c.recipientTitle)}</p>` : ''}
+            ${c.company ? `<p><strong>${escapeHtml(c.company)}</strong></p>` : ''}
+            ${c.companyAddress ? `<p>${escapeHtml(c.companyAddress)}</p>` : ''}
+          </div>
+          <div><strong>${escapeHtml(c.date)}</strong></div>
+        </div>
+
+        ${c.subject ? `<div class="cover-subject">Subject: ${escapeHtml(c.subject)}</div>` : ''}
+        <div class="cover-body">${c.salutation ? `<strong>${escapeHtml(c.salutation)}</strong>\n\n` : ''}${escapeHtml(c.body)}</div>
+
+        <div class="cover-signoff">
+          <p>${escapeHtml(c.closing || 'Sincerely,')}</p>
+          <p><strong>${escapeHtml(r.fullName || 'Your Name')}</strong></p>
+        </div>
+        ${buildQrBlockHtml()}
+      </div>`;
   }
 
   // =========================================
-  // Export to PDF & DOC
+  // Export to PDF, DOC & JSON
   // =========================================
   function getExportFilename() {
     const rawName =
-      (state.mode === 'resume' ? state.resume.fullName : state.biodata.fullName) || 'Document';
+      (state.mode === 'biodata' ? state.biodata.fullName : state.resume.fullName) || 'Document';
     const clean = rawName.trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
-    const prefix = state.mode === 'resume' ? 'Resume' : 'Marriage_Biodata';
+    const prefix =
+      state.mode === 'resume' ? 'Resume' : state.mode === 'biodata' ? 'Marriage_Biodata' : 'Cover_Letter';
     return `${prefix}_${clean}`;
   }
 
@@ -928,9 +1265,13 @@
       return;
     }
     const prevTransform = a4Wrapper.style.transform;
+    const prevW = a4Stage.style.width;
+    const prevH = a4Stage.style.height;
     const breakEl = docPreview.querySelector('.a4-page-break');
     if (breakEl) breakEl.style.display = 'none';
     a4Wrapper.style.transform = 'scale(1)';
+    a4Stage.style.width = 'auto';
+    a4Stage.style.height = 'auto';
     showToast('Generating A4 PDF...');
 
     try {
@@ -951,17 +1292,19 @@
       exportToPdf();
     } finally {
       a4Wrapper.style.transform = prevTransform;
+      a4Stage.style.width = prevW;
+      a4Stage.style.height = prevH;
       if (breakEl) breakEl.style.display = '';
     }
   }
 
   function exportToDoc() {
-    const themeObj =
+    const baseTheme =
       THEMES[state.mode].find((t) => t.id === state.theme[state.mode]) || THEMES[state.mode][0];
-    const fontFamily =
-      state.font === 'serif'
-        ? "Georgia, 'Times New Roman', serif"
-        : "'Segoe UI', Calibri, Arial, sans-serif";
+    const themeObj = state.customColor
+      ? { ...baseTheme, primary: state.customColor, accent: state.customColor, sidebarBg: state.customColor }
+      : baseTheme;
+    const fontFamily = WORD_FONT_MAP[state.font] || "'Segoe UI', Calibri, Arial, sans-serif";
 
     const wordHtml = buildWordCompatibleHtml(themeObj, fontFamily);
     const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
@@ -985,6 +1328,10 @@
       isPhotoEnabled() && state.photoData
         ? `<img src="${state.photoData}" width="92" height="92" style="border:2px solid ${theme.border};object-fit:cover;" />`
         : '';
+    const qrUrl = generateQrDataUrl(state.qrText);
+    const qrHtml = qrUrl
+      ? `<table cellpadding="4" cellspacing="0" style="margin-top:10pt;border-top:1pt dashed ${theme.border};"><tr><td><img src="${qrUrl}" width="54" height="54" /></td><td style="font-size:8.5pt;color:#475569;"><strong>Scan to Connect</strong><br/>${escapeHtml(state.qrText)}</td></tr></table>`
+      : '';
 
     let bodyContent = '';
 
@@ -992,51 +1339,37 @@
       const r = state.resume;
       const secTitle = (title) =>
         `<h2 style="font-size:11.5pt;color:${theme.primary};border-bottom:1.5pt solid ${theme.border};padding-bottom:3pt;margin:13pt 0 6pt;text-transform:uppercase;letter-spacing:0.5pt;">${title}</h2>`;
-
       const expHtml = r.experience.length
         ? `${secTitle(`${wordEmoji('briefcase')}Work Experience`)}` +
           r.experience
             .map(
-              (e) => `
-          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:8pt;">
-            <tr>
-              <td><strong style="font-size:10.5pt;color:#0f172a;">${escapeHtml(e.role)}</strong></td>
-              <td align="right" style="font-size:9.5pt;color:${theme.accent};font-weight:bold;">${escapeHtml(e.duration)}</td>
-            </tr>
-            ${e.company ? `<tr><td colspan="2" style="font-size:9.8pt;color:#475569;font-weight:bold;">${escapeHtml(e.company)}</td></tr>` : ''}
-            ${e.desc ? `<tr><td colspan="2" style="font-size:9.8pt;color:#334155;padding-top:2pt;">${escapeHtml(e.desc).replace(/\n/g, '<br/>')}</td></tr>` : ''}
-          </table>`
+              (e) =>
+                `<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:8pt;"><tr><td><strong style="font-size:10.5pt;color:#0f172a;">${escapeHtml(e.role)}</strong></td><td align="right" style="font-size:9.5pt;color:${theme.accent};font-weight:bold;">${escapeHtml(e.duration)}</td></tr>${e.company ? `<tr><td colspan="2" style="font-size:9.8pt;color:#475569;font-weight:bold;">${escapeHtml(e.company)}</td></tr>` : ''}${e.desc ? `<tr><td colspan="2" style="font-size:9.8pt;color:#334155;padding-top:2pt;">${escapeHtml(e.desc).replace(/\n/g, '<br/>')}</td></tr>` : ''}</table>`
             )
             .join('')
         : '';
-
       const eduHtml = r.education.length
         ? `${secTitle(`${wordEmoji('grad')}Education`)}` +
           r.education
             .map(
-              (ed) => `
-          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:6pt;">
-            <tr>
-              <td><strong style="font-size:10.5pt;color:#0f172a;">${escapeHtml(ed.degree)}</strong></td>
-              <td align="right" style="font-size:9.5pt;color:${theme.accent};font-weight:bold;">${escapeHtml(ed.year)}</td>
-            </tr>
-            ${ed.school ? `<tr><td colspan="2" style="font-size:9.8pt;color:#475569;">${escapeHtml(ed.school)}</td></tr>` : ''}
-            ${ed.details ? `<tr><td colspan="2" style="font-size:9.8pt;color:#334155;">${escapeHtml(ed.details)}</td></tr>` : ''}
-          </table>`
+              (ed) =>
+                `<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:6pt;"><tr><td><strong style="font-size:10.5pt;color:#0f172a;">${escapeHtml(ed.degree)}</strong></td><td align="right" style="font-size:9.5pt;color:${theme.accent};font-weight:bold;">${escapeHtml(ed.year)}</td></tr>${ed.school ? `<tr><td colspan="2" style="font-size:9.8pt;color:#475569;">${escapeHtml(ed.school)}</td></tr>` : ''}${ed.details ? `<tr><td colspan="2" style="font-size:9.8pt;color:#334155;">${escapeHtml(ed.details)}</td></tr>` : ''}</table>`
             )
             .join('')
         : '';
-
       const projHtml = r.projects.length
         ? `${secTitle(`${wordEmoji('layers')}Key Projects`)}` +
           r.projects
             .map(
-              (p) => `
-          <p style="margin:4pt 0;"><strong style="color:#0f172a;">${escapeHtml(p.name)}</strong> ${p.link ? `<span style="color:${theme.accent};font-size:9pt;">(${escapeHtml(p.link)})</span>` : ''}<br/>
-          <span style="font-size:9.8pt;color:#334155;">${escapeHtml(p.desc)}</span></p>`
+              (p) =>
+                `<p style="margin:4pt 0;"><strong style="color:#0f172a;">${escapeHtml(p.name)}</strong> ${p.link ? `<span style="color:${theme.accent};font-size:9pt;">(${escapeHtml(p.link)})</span>` : ''}<br/><span style="font-size:9.8pt;color:#334155;">${escapeHtml(p.desc)}</span></p>`
             )
             .join('')
         : '';
+      const customHtml = (r.customSections || [])
+        .filter((c) => c.title || c.content)
+        .map((c) => `${secTitle(`${wordEmoji('sparkles')}${escapeHtml(c.title || 'Additional')}`)}<p style="font-size:9.8pt;color:#334155;">${escapeHtml(c.content).replace(/\n/g, '<br/>')}</p>`)
+        .join('');
 
       if (state.layout.resume === 'two-col') {
         const sideContacts = [
@@ -1044,27 +1377,23 @@
           r.phone ? `${wordEmoji('phone')}${escapeHtml(r.phone)}` : '',
           r.location ? `${wordEmoji('pin')}${escapeHtml(r.location)}` : '',
           r.website ? `${wordEmoji('link')}${escapeHtml(r.website)}` : '',
-        ]
-          .filter(Boolean)
-          .join('<br/>');
-
+        ].filter(Boolean).join('<br/>');
         bodyContent = `
           <table width="100%" cellpadding="14" cellspacing="0">
             <tr>
               <td width="32%" valign="top" style="background:${theme.sidebarBg};color:#f8fafc;">
                 ${photoImg ? `<div style="text-align:center;margin-bottom:12pt;">${photoImg}</div>` : ''}
                 ${sideContacts ? `<h3 style="font-size:9.5pt;text-transform:uppercase;border-bottom:1pt solid #475569;padding-bottom:3pt;color:#cbd5e1;">Contact</h3><p style="font-size:9pt;line-height:1.5;color:#f1f5f9;">${sideContacts}</p>` : ''}
-                ${r.skills ? `<h3 style="font-size:9.5pt;text-transform:uppercase;border-bottom:1pt solid #475569;padding-bottom:3pt;color:#cbd5e1;margin-top:12pt;">Core Skills</h3><p style="font-size:9pt;line-height:1.5;color:#f1f5f9;">${escapeHtml(r.skills)}</p>` : ''}
+                ${r.skills ? `<h3 style="font-size:9.5pt;text-transform:uppercase;border-bottom:1pt solid #475569;padding-bottom:3pt;color:#cbd5e1;margin-top:12pt;">Core Skills</h3><p style="font-size:9pt;line-height:1.5;color:#f1f5f9;">${escapeHtml(r.skills).replace(/\n/g, '<br/>')}</p>` : ''}
                 ${r.certifications ? `<h3 style="font-size:9.5pt;text-transform:uppercase;border-bottom:1pt solid #475569;padding-bottom:3pt;color:#cbd5e1;margin-top:12pt;">Certifications</h3><p style="font-size:9pt;line-height:1.5;color:#f1f5f9;">${escapeHtml(r.certifications)}</p>` : ''}
                 ${r.languages ? `<h3 style="font-size:9.5pt;text-transform:uppercase;border-bottom:1pt solid #475569;padding-bottom:3pt;color:#cbd5e1;margin-top:12pt;">Languages</h3><p style="font-size:9pt;line-height:1.5;color:#f1f5f9;">${escapeHtml(r.languages)}</p>` : ''}
+                ${qrHtml}
               </td>
               <td width="68%" valign="top" style="padding-left:16pt;">
                 <h1 style="margin:0;font-size:21pt;color:${theme.primary};">${escapeHtml(r.fullName || 'Your Name')}</h1>
                 ${r.title ? `<p style="margin:3pt 0 10pt;font-size:11.5pt;font-weight:bold;color:${theme.accent};border-bottom:2pt solid ${theme.primary};padding-bottom:6pt;">${escapeHtml(r.title)}</p>` : ''}
                 ${r.summary ? `${secTitle(`${wordEmoji('user')}Executive Summary`)}<p style="font-size:10pt;line-height:1.45;color:#334155;">${escapeHtml(r.summary)}</p>` : ''}
-                ${expHtml}
-                ${eduHtml}
-                ${projHtml}
+                ${expHtml}${eduHtml}${projHtml}${customHtml}
               </td>
             </tr>
           </table>`;
@@ -1074,10 +1403,7 @@
           r.phone ? `${wordEmoji('phone')}${escapeHtml(r.phone)}` : '',
           r.location ? `${wordEmoji('pin')}${escapeHtml(r.location)}` : '',
           r.website ? `${wordEmoji('link')}${escapeHtml(r.website)}` : '',
-        ]
-          .filter(Boolean)
-          .join(' &nbsp;|&nbsp; ');
-
+        ].filter(Boolean).join(' &nbsp;|&nbsp; ');
         bodyContent = `
           <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:2.5pt solid ${theme.primary};padding-bottom:10pt;margin-bottom:12pt;">
             <tr>
@@ -1090,33 +1416,19 @@
             </tr>
           </table>
           ${r.summary ? `${secTitle(`${wordEmoji('user')}Executive Summary`)}<p style="font-size:10pt;line-height:1.45;color:#334155;">${escapeHtml(r.summary)}</p>` : ''}
-          ${expHtml}
-          ${eduHtml}
-          ${r.skills ? `${secTitle(`${wordEmoji('award')}Core Competencies`)}<p style="font-size:10pt;color:${theme.primary};">${escapeHtml(r.skills)}</p>` : ''}
-          ${projHtml}
-          ${r.certifications || r.languages ? `${secTitle(`${wordEmoji('globe')}Additional Information`)}${r.certifications ? `<p style="font-size:9.8pt;"><strong>Certifications:</strong> ${escapeHtml(r.certifications)}</p>` : ''}${r.languages ? `<p style="font-size:9.8pt;"><strong>Languages:</strong> ${escapeHtml(r.languages)}</p>` : ''}` : ''}`;
+          ${expHtml}${eduHtml}
+          ${r.skills ? `${secTitle(`${wordEmoji('award')}Core Competencies`)}<p style="font-size:10pt;color:${theme.primary};">${escapeHtml(r.skills).replace(/\n/g, '<br/>')}</p>` : ''}
+          ${projHtml}${customHtml}
+          ${r.certifications || r.languages ? `${secTitle(`${wordEmoji('globe')}Additional Information`)}${r.certifications ? `<p style="font-size:9.8pt;"><strong>Certifications:</strong> ${escapeHtml(r.certifications)}</p>` : ''}${r.languages ? `<p style="font-size:9.8pt;"><strong>Languages:</strong> ${escapeHtml(r.languages)}</p>` : ''}` : ''}
+          ${qrHtml}`;
       }
-    } else {
+    } else if (state.mode === 'biodata') {
       const b = state.biodata;
+      const t = BIO_I18N[b.lang || 'en'] || BIO_I18N.en;
       const wordRows = (rows) =>
-        rows
-          .filter(([, v]) => v)
-          .map(
-            ([lbl, val, em]) => `
-          <tr>
-            <td width="38%" style="padding:4pt 6pt;border-bottom:1pt solid #e2e8f0;font-weight:bold;font-size:9.8pt;color:#475569;">${wordEmoji(em)}${lbl}</td>
-            <td style="padding:4pt 6pt;border-bottom:1pt solid #e2e8f0;font-size:9.8pt;color:#0f172a;">${escapeHtml(val)}</td>
-          </tr>`
-          )
-          .join('');
-
-      const secHeader = (t) =>
-        `<h2 style="font-size:11pt;color:${theme.primary};border-bottom:1.5pt solid ${theme.border};padding-bottom:2pt;margin:11pt 0 5pt;text-transform:uppercase;">${t}</h2>`;
-
-      const frameStyle =
-        state.layout.biodata === 'modern'
-          ? `border:1pt solid ${theme.border};border-top:5pt solid ${theme.primary};padding:14pt 18pt;`
-          : `border:2.5pt double ${theme.accent};padding:14pt 18pt;`;
+        rows.filter(([, v]) => v).map(([lbl, val, em]) => `<tr><td width="38%" style="padding:4pt 6pt;border-bottom:1pt solid #e2e8f0;font-weight:bold;font-size:9.8pt;color:#475569;">${wordEmoji(em)}${escapeHtml(lbl)}</td><td style="padding:4pt 6pt;border-bottom:1pt solid #e2e8f0;font-size:9.8pt;color:#0f172a;">${escapeHtml(val)}</td></tr>`).join('');
+      const secHeader = (txt) => `<h2 style="font-size:11pt;color:${theme.primary};border-bottom:1.5pt solid ${theme.border};padding-bottom:2pt;margin:11pt 0 5pt;text-transform:uppercase;">${txt}</h2>`;
+      const frameStyle = state.layout.biodata === 'modern' ? `border:1pt solid ${theme.border};border-top:5pt solid ${theme.primary};padding:14pt 18pt;` : `border:2.5pt double ${theme.accent};padding:14pt 18pt;`;
 
       bodyContent = `
         <div style="${frameStyle}">
@@ -1132,63 +1444,130 @@
               ${photoImg ? `<td width="105" align="right" valign="middle">${photoImg}</td>` : ''}
             </tr>
           </table>
-          ${secHeader(`${wordEmoji('user')}Personal Details`)}
-          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([
-            ['Date of Birth', b.dob, 'cake'],
-            ['Age', b.age],
-            ['Time of Birth', b.tob, 'clock'],
-            ['Place of Birth', b.pob, 'pin'],
-            ['Height', b.height, 'ruler'],
-            ['Complexion', b.complexion],
-            ['Blood Group', b.bloodGroup, 'blood'],
-            ['Mother Tongue', b.motherTongue],
-            ['Religion / Caste', b.religion, 'om'],
-            ['Gotra / Horoscope', b.horoscope, 'star'],
-            ['Manglik Status', b.manglik],
-            ['Diet / Lifestyle', b.diet, 'diet'],
-            ['Hobbies & Interests', b.hobbies, 'palette'],
-          ])}</table>
-          ${secHeader(`${wordEmoji('grad')}Education & Career`)}
-          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([
-            ['Highest Qualification', b.education, 'grad'],
-            ['Occupation', b.occupation, 'briefcase'],
-            ['Organization', b.company],
-            ['Annual Income', b.income],
-            ['Work Location', b.workLocation, 'pin'],
-          ])}</table>
-          ${secHeader(`${wordEmoji('users')}Family Background`)}
-          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([
-            ["Father's Name", b.fatherName ? `${b.fatherName}${b.fatherOcc ? ` (${b.fatherOcc})` : ''}` : ''],
-            ["Mother's Name", b.motherName ? `${b.motherName}${b.motherOcc ? ` (${b.motherOcc})` : ''}` : ''],
-            ...formatSiblingRows(b),
-            ['Family Type / Native', b.familyType, 'home'],
-          ])}</table>
-          ${b.partnerPref ? `${secHeader(`${wordEmoji('heart')}Partner Preferences`)}<p style="background:${theme.soft};border-left:3pt solid ${theme.accent};padding:6pt 10pt;font-size:9.8pt;color:#334155;">${escapeHtml(b.partnerPref)}</p>` : ''}
-          ${secHeader(`${wordEmoji('phone')}Contact Details`)}
-          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([
-            ['Contact Person', b.contactPerson, 'user'],
-            ['Phone Number', b.contactPhone, 'phone'],
-            ['Email', b.contactEmail, 'mail'],
-            ['Residential Address', b.address, 'pin'],
-          ])}</table>
+          ${secHeader(`${wordEmoji('user')}${t.personal}`)}
+          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([[t.dob, b.dob, 'cake'], [t.age, b.age], [t.tob, b.tob, 'clock'], [t.pob, b.pob, 'pin'], [t.height, b.height, 'ruler'], [t.complexion, b.complexion], [t.bloodGroup, b.bloodGroup, 'blood'], [t.motherTongue, b.motherTongue], [t.religion, b.religion, 'om'], [t.horoscope, b.horoscope, 'star'], [t.manglik, b.manglik], [t.kundali, b.kundali], [t.diet, b.diet, 'diet'], [t.hobbies, b.hobbies, 'palette']])}</table>
+          ${secHeader(`${wordEmoji('grad')}${t.career}`)}
+          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([[t.education, b.education, 'grad'], [t.occupation, b.occupation, 'briefcase'], [t.company, b.company], [t.income, b.income], [t.workLocation, b.workLocation, 'pin']])}</table>
+          ${secHeader(`${wordEmoji('users')}${t.family}`)}
+          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([[t.fatherName, b.fatherName ? `${b.fatherName}${b.fatherOcc ? ` (${b.fatherOcc})` : ''}` : ''], [t.motherName, b.motherName ? `${b.motherName}${b.motherOcc ? ` (${b.motherOcc})` : ''}` : ''], ...formatSiblingRows(b), [t.maternalUncle, b.maternalUncle], [t.grandparents, b.grandparents], [t.familyType, b.familyType, 'home']])}</table>
+          ${b.partnerPref ? `${secHeader(`${wordEmoji('heart')}${t.partner}`)}<p style="background:${theme.soft};border-left:3pt solid ${theme.accent};padding:6pt 10pt;font-size:9.8pt;color:#334155;">${escapeHtml(b.partnerPref)}</p>` : ''}
+          ${secHeader(`${wordEmoji('phone')}${t.contact}`)}
+          <table width="100%" cellpadding="0" cellspacing="0">${wordRows([[t.contactPerson, b.contactPerson, 'user'], [t.contactPhone, b.contactPhone, 'phone'], [t.contactEmail, b.contactEmail, 'mail'], [t.address, b.address, 'pin']])}</table>
+          ${qrHtml}
         </div>`;
+    } else {
+      const r = state.resume;
+      const c = state.cover;
+      const contacts = [r.email, r.phone, r.location, r.website].filter(Boolean).map(escapeHtml).join('  |  ');
+      bodyContent = `
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:2.5pt solid ${theme.primary};padding-bottom:10pt;margin-bottom:14pt;">
+          <tr>
+            <td><h1 style="margin:0;font-size:21pt;color:${theme.primary};">${escapeHtml(r.fullName || 'Your Name')}</h1>${r.title ? `<p style="margin:3pt 0 5pt;font-size:11.5pt;font-weight:bold;color:${theme.accent};">${escapeHtml(r.title)}</p>` : ''}${contacts ? `<p style="margin:0;font-size:9.5pt;color:#475569;">${contacts}</p>` : ''}</td>
+            ${photoImg ? `<td width="105" align="right">${photoImg}</td>` : ''}
+          </tr>
+        </table>
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:12pt;">
+          <tr>
+            <td style="font-size:10pt;color:#334155;">${c.recipientName ? `<strong>${escapeHtml(c.recipientName)}</strong><br/>` : ''}${c.recipientTitle ? `${escapeHtml(c.recipientTitle)}<br/>` : ''}${c.company ? `<strong>${escapeHtml(c.company)}</strong><br/>` : ''}${escapeHtml(c.companyAddress)}</td>
+            <td align="right" valign="top" style="font-size:10pt;font-weight:bold;">${escapeHtml(c.date)}</td>
+          </tr>
+        </table>
+        ${c.subject ? `<p style="background:${theme.soft};border-left:3pt solid ${theme.accent};padding:6pt 10pt;font-weight:bold;color:${theme.primary};">Subject: ${escapeHtml(c.subject)}</p>` : ''}
+        <p style="font-size:10.5pt;line-height:1.6;color:#1e293b;">${c.salutation ? `<strong>${escapeHtml(c.salutation)}</strong><br/><br/>` : ''}${escapeHtml(c.body).replace(/\n/g, '<br/>')}</p>
+        <p style="margin-top:16pt;font-size:10.5pt;">${escapeHtml(c.closing || 'Sincerely,')}<br/><strong>${escapeHtml(r.fullName || 'Your Name')}</strong></p>
+        ${qrHtml}`;
     }
 
-    return `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8" />
-  <title>${escapeHtml(getExportFilename())}</title>
-  <style>
-    @page { size: A4; margin: 10mm; }
-    body { font-family: ${fontFamily}; color: #1e293b; margin: 0; }
-  </style>
-</head>
-<body>${bodyContent}</body>
-</html>`;
+    return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8" /><title>${escapeHtml(getExportFilename())}</title><style>@page{size:A4;margin:10mm;}body{font-family:${fontFamily};color:#1e293b;margin:0;}</style></head><body>${bodyContent}</body></html>`;
   }
+
+  // =========================================
+  // Photo Cropper Modal
+  // =========================================
+  const cropModal = document.getElementById('cropModal');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const cropZoomInput = document.getElementById('cropZoom');
+  const cropCtx = cropCanvas.getContext('2d');
+  let cropImg = null;
+  let cropScale = 1;
+  let cropOffsetX = 0;
+  let cropOffsetY = 0;
+  let isDraggingCrop = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+
+  function drawCropCanvas() {
+    if (!cropImg) return;
+    const cw = cropCanvas.width;
+    const ch = cropCanvas.height;
+    cropCtx.clearRect(0, 0, cw, ch);
+    cropCtx.fillStyle = '#0f172a';
+    cropCtx.fillRect(0, 0, cw, ch);
+
+    const baseScale = Math.max(cw / cropImg.width, ch / cropImg.height);
+    const drawW = cropImg.width * baseScale * cropScale;
+    const drawH = cropImg.height * baseScale * cropScale;
+    const x = (cw - drawW) / 2 + cropOffsetX;
+    const y = (ch - drawH) / 2 + cropOffsetY;
+    cropCtx.drawImage(cropImg, x, y, drawW, drawH);
+  }
+
+  function openCropModal() {
+    if (!state.photoData) {
+      showToast('Upload a photo first to crop it.');
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      cropImg = img;
+      cropCanvas.width = 280;
+      cropCanvas.height = state.photoShape === 'portrait' ? 350 : 280;
+      cropScale = 1;
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+      cropZoomInput.value = '1';
+      drawCropCanvas();
+      cropModal.style.display = 'flex';
+    };
+    img.onerror = () => showToast('Cannot crop external image due to CORS restrictions.');
+    img.src = state.photoData;
+  }
+
+  document.getElementById('btnCropPhoto').addEventListener('click', (e) => {
+    e.stopPropagation();
+    openCropModal();
+  });
+  document.getElementById('btnCloseCrop').addEventListener('click', () => (cropModal.style.display = 'none'));
+  document.getElementById('btnCancelCrop').addEventListener('click', () => (cropModal.style.display = 'none'));
+  cropZoomInput.addEventListener('input', (e) => {
+    cropScale = Number(e.target.value);
+    drawCropCanvas();
+  });
+
+  cropCanvas.addEventListener('pointerdown', (e) => {
+    isDraggingCrop = true;
+    dragStartX = e.clientX - cropOffsetX;
+    dragStartY = e.clientY - cropOffsetY;
+    cropCanvas.setPointerCapture(e.pointerId);
+  });
+  cropCanvas.addEventListener('pointermove', (e) => {
+    if (!isDraggingCrop) return;
+    cropOffsetX = e.clientX - dragStartX;
+    cropOffsetY = e.clientY - dragStartY;
+    drawCropCanvas();
+  });
+  cropCanvas.addEventListener('pointerup', () => (isDraggingCrop = false));
+
+  document.getElementById('btnApplyCrop').addEventListener('click', () => {
+    try {
+      const out = cropCanvas.toDataURL('image/jpeg', 0.9);
+      cropModal.style.display = 'none';
+      applyPhotoSource(out, 'Cropped photo applied.');
+    } catch (_) {
+      showToast('Unable to export cropped image.');
+    }
+  });
 
   // =========================================
   // Event Listeners
@@ -1196,6 +1575,85 @@
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchMode(btn.dataset.mode));
   });
+
+  profileSelect.addEventListener('change', (e) => {
+    persistProfiles();
+    profileStore.activeId = e.target.value;
+    state = normalizeState(getActiveProfile().data);
+    lastSavedSnapshot = JSON.stringify(state);
+    historyStack = [];
+    redoStack = [];
+    updateUndoRedoButtons();
+    syncFormsFromState();
+    switchMode(state.mode);
+    showToast(`Switched to "${getActiveProfile().name}"`);
+  });
+
+  document.getElementById('btnNewProfile').addEventListener('click', () => {
+    const name = prompt('New profile name:', `Profile ${profileStore.profiles.length + 1}`);
+    if (!name || !name.trim()) return;
+    persistProfiles();
+    const id = `prof_${Date.now()}`;
+    const fresh = createDefaultState();
+    profileStore.profiles.push({ id, name: name.trim(), data: fresh });
+    profileStore.activeId = id;
+    state = normalizeState(fresh);
+    populateProfileSelect();
+    syncFormsFromState();
+    switchMode(state.mode);
+    persistProfiles();
+    showToast(`Created "${name.trim()}"`);
+  });
+
+  document.getElementById('btnRenameProfile').addEventListener('click', () => {
+    const active = getActiveProfile();
+    const name = prompt('Rename profile:', active.name);
+    if (!name || !name.trim()) return;
+    active.name = name.trim();
+    populateProfileSelect();
+    persistProfiles();
+    showToast('Profile renamed.');
+  });
+
+  document.getElementById('btnDeleteProfile').addEventListener('click', () => {
+    if (profileStore.profiles.length <= 1) {
+      showToast('At least one profile must remain.');
+      return;
+    }
+    const active = getActiveProfile();
+    if (!confirm(`Delete profile "${active.name}"?`)) return;
+    profileStore.profiles = profileStore.profiles.filter((p) => p.id !== active.id);
+    profileStore.activeId = profileStore.profiles[0].id;
+    state = normalizeState(getActiveProfile().data);
+    populateProfileSelect();
+    syncFormsFromState();
+    switchMode(state.mode);
+    persistProfiles();
+    showToast('Profile deleted.');
+  });
+
+  function undo() {
+    if (!historyStack.length) return;
+    redoStack.push(JSON.stringify(state));
+    state = normalizeState(JSON.parse(historyStack.pop()));
+    lastSavedSnapshot = JSON.stringify(state);
+    syncFormsFromState();
+    switchMode(state.mode);
+    updateUndoRedoButtons();
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    historyStack.push(JSON.stringify(state));
+    state = normalizeState(JSON.parse(redoStack.pop()));
+    lastSavedSnapshot = JSON.stringify(state);
+    syncFormsFromState();
+    switchMode(state.mode);
+    updateUndoRedoButtons();
+  }
+
+  document.getElementById('btnUndo').addEventListener('click', undo);
+  document.getElementById('btnRedo').addEventListener('click', redo);
 
   layoutSelect.addEventListener('change', (e) => {
     state.layout[state.mode] = e.target.value;
@@ -1205,6 +1663,9 @@
 
   themeSelect.addEventListener('change', (e) => {
     state.theme[state.mode] = e.target.value;
+    state.customColor = '';
+    const themeObj = THEMES[state.mode].find((t) => t.id === e.target.value);
+    if (themeObj) customColorPicker.value = themeObj.primary;
     saveState();
     renderPreview();
   });
@@ -1221,9 +1682,42 @@
     renderPreview();
   });
 
+  densitySelect.addEventListener('change', (e) => {
+    state.density = e.target.value;
+    saveState();
+    renderPreview();
+  });
+
+  customColorPicker.addEventListener('input', (e) => {
+    state.customColor = e.target.value;
+    saveState();
+    renderPreview();
+  });
+
+  document.getElementById('btnResetColor').addEventListener('click', () => {
+    state.customColor = '';
+    const themeObj = THEMES[state.mode].find((t) => t.id === state.theme[state.mode]) || THEMES[state.mode][0];
+    customColorPicker.value = themeObj.primary;
+    saveState();
+    renderPreview();
+  });
+
   togglePhoto.addEventListener('change', (e) => {
     setPhotoEnabled(e.target.checked);
     updatePhotoSectionVisibility();
+    saveState();
+    renderPreview();
+  });
+
+  toggleQr.addEventListener('change', (e) => {
+    state.showQr = e.target.checked;
+    qrInputRow.style.display = state.showQr ? '' : 'none';
+    saveState();
+    renderPreview();
+  });
+
+  qrTextInput.addEventListener('input', (e) => {
+    state.qrText = e.target.value;
     saveState();
     renderPreview();
   });
@@ -1274,8 +1768,7 @@
           const canvas = document.createElement('canvas');
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
           resolve(canvas.toDataURL('image/jpeg', quality));
         };
         img.src = reader.result;
@@ -1303,7 +1796,7 @@
   });
 
   photoDropzone.addEventListener('click', (e) => {
-    if (e.target.closest('#btnRemovePhoto') || e.target.closest('#btnUploadPhoto')) return;
+    if (e.target.closest('button')) return;
     photoInput.click();
   });
 
@@ -1311,11 +1804,7 @@
     e.preventDefault();
     photoDropzone.classList.add('drag-over');
   });
-
-  photoDropzone.addEventListener('dragleave', () => {
-    photoDropzone.classList.remove('drag-over');
-  });
-
+  photoDropzone.addEventListener('dragleave', () => photoDropzone.classList.remove('drag-over'));
   photoDropzone.addEventListener('drop', (e) => {
     e.preventDefault();
     photoDropzone.classList.remove('drag-over');
@@ -1330,14 +1819,8 @@
 
   function applyPhotoUrl() {
     const url = photoUrlInput.value.trim();
-    if (!url) {
-      showToast('Please paste an image URL first.');
-      return;
-    }
-    if (!/^https?:\/\/|^data:image\//i.test(url)) {
-      showToast('Enter a valid http(s):// image URL.');
-      return;
-    }
+    if (!url) return showToast('Please paste an image URL first.');
+    if (!/^https?:\/\/|^data:image\//i.test(url)) return showToast('Enter a valid http(s):// image URL.');
     const img = new Image();
     img.onload = () => applyPhotoSource(url, 'Photo loaded from link.');
     img.onerror = () => showToast('Could not load image from that URL.');
@@ -1367,6 +1850,7 @@
     const key = e.target.dataset.r;
     if (key) {
       state.resume[key] = e.target.value;
+      updateAtsMeter();
       saveState();
       renderPreview();
       return;
@@ -1376,24 +1860,64 @@
       const type = card.dataset.type;
       const idx = Number(card.dataset.idx);
       const field = e.target.dataset.field;
-      const arr =
-        type === 'experience'
-          ? state.resume.experience
-          : type === 'education'
-          ? state.resume.education
-          : state.resume.projects;
-      if (arr[idx] && field) {
+      const map = {
+        experience: state.resume.experience,
+        education: state.resume.education,
+        project: state.resume.projects,
+        custom: state.resume.customSections,
+      };
+      const arr = map[type];
+      if (arr?.[idx] && field) {
         arr[idx][field] = e.target.value;
+        updateAtsMeter();
         saveState();
         renderPreview();
       }
     }
   });
 
+  function calculateAgeFromDob(dobStr) {
+    const text = (dobStr || '').trim();
+    if (!text) return '';
+    let birthDate = null;
+    const dmy = text.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+    if (dmy) {
+      const p1 = Number(dmy[1]);
+      const p2 = Number(dmy[2]);
+      const yr = Number(dmy[3]);
+      birthDate = new Date(yr, (p2 > 12 ? p1 : p2) - 1, p2 > 12 ? p2 : p1);
+    } else if (/^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$/.test(text)) {
+      const [yr, mo, dy] = text.split(/[\/\-]/).map(Number);
+      birthDate = new Date(yr, mo - 1, dy);
+    } else if (/\b(19|20)\d{2}\b/.test(text)) {
+      const parsed = new Date(text);
+      if (!Number.isNaN(parsed.getTime())) birthDate = parsed;
+    }
+    if (!birthDate || Number.isNaN(birthDate.getTime())) return '';
+    const today = new Date();
+    const yr = birthDate.getFullYear();
+    if (yr < 1900 || yr > today.getFullYear()) return '';
+    let age = today.getFullYear() - yr;
+    const mDiff = today.getMonth() - birthDate.getMonth();
+    if (mDiff < 0 || (mDiff === 0 && today.getDate() < birthDate.getDate())) age--;
+    return age >= 0 && age <= 120 ? `${age} Years` : '';
+  }
+
   document.getElementById('biodataForm').addEventListener('input', (e) => {
     const key = e.target.dataset.b;
     if (key) {
       state.biodata[key] = e.target.value;
+      if (key === 'dob') {
+        const computedAge = calculateAgeFromDob(e.target.value);
+        const ageInput = document.querySelector('[data-b="age"]');
+        if (computedAge) {
+          state.biodata.age = computedAge;
+          if (ageInput) ageInput.value = computedAge;
+        } else if (!e.target.value.trim()) {
+          state.biodata.age = '';
+          if (ageInput) ageInput.value = '';
+        }
+      }
       saveState();
       renderPreview();
       return;
@@ -1424,14 +1948,24 @@
     }
   });
 
+  document.getElementById('bioLangSelect').addEventListener('change', (e) => {
+    state.biodata.lang = e.target.value;
+    saveState();
+    renderPreview();
+  });
+
+  document.getElementById('coverForm').addEventListener('input', (e) => {
+    const key = e.target.dataset.c;
+    if (key) {
+      state.cover[key] = e.target.value;
+      saveState();
+      renderPreview();
+    }
+  });
+
   document.getElementById('btnAddSibling').addEventListener('click', () => {
     if (!Array.isArray(state.biodata.siblingsList)) state.biodata.siblingsList = [];
-    state.biodata.siblingsList.push({
-      relation: 'Younger Brother',
-      name: '',
-      maritalStatus: 'Unmarried',
-      details: '',
-    });
+    state.biodata.siblingsList.push({ relation: 'Younger Brother', name: '', maritalStatus: 'Unmarried', details: '' });
     renderSiblingsList(state.biodata.siblingsList);
     saveState();
     renderPreview();
@@ -1454,8 +1988,7 @@
     }
     const rmBtn = e.target.closest('[data-sib-remove]');
     if (rmBtn) {
-      const idx = Number(rmBtn.dataset.sibRemove);
-      state.biodata.siblingsList.splice(idx, 1);
+      state.biodata.siblingsList.splice(Number(rmBtn.dataset.sibRemove), 1);
       renderSiblingsList(state.biodata.siblingsList);
       saveState();
       renderPreview();
@@ -1477,29 +2010,34 @@
       } else if (type === 'education') {
         state.resume.education.push({ degree: '', school: '', year: '', details: '' });
         renderRepeatableList('education', state.resume.education);
+      } else if (type === 'custom') {
+        if (!Array.isArray(state.resume.customSections)) state.resume.customSections = [];
+        state.resume.customSections.push({ title: '', content: '' });
+        renderRepeatableList('custom', state.resume.customSections);
       } else {
         state.resume.projects.push({ name: '', link: '', desc: '' });
         renderRepeatableList('project', state.resume.projects);
       }
+      updateAtsMeter();
       saveState();
       renderPreview();
     });
   });
 
   document.getElementById('resumeForm').addEventListener('click', (e) => {
+    const map = {
+      experience: state.resume.experience,
+      education: state.resume.education,
+      project: state.resume.projects,
+      custom: state.resume.customSections,
+    };
     const moveBtn = e.target.closest('[data-move]');
     if (moveBtn) {
       const type = moveBtn.dataset.move;
       const idx = Number(moveBtn.dataset.idx);
-      const dir = Number(moveBtn.dataset.dir);
-      const arr =
-        type === 'experience'
-          ? state.resume.experience
-          : type === 'education'
-          ? state.resume.education
-          : state.resume.projects;
-      const target = idx + dir;
-      if (target >= 0 && target < arr.length) {
+      const target = idx + Number(moveBtn.dataset.dir);
+      const arr = map[type];
+      if (arr && target >= 0 && target < arr.length) {
         [arr[idx], arr[target]] = [arr[target], arr[idx]];
         renderRepeatableList(type, arr);
         saveState();
@@ -1507,43 +2045,35 @@
       }
       return;
     }
-
     const rmBtn = e.target.closest('[data-remove]');
-    if (!rmBtn) return;
-    const type = rmBtn.dataset.remove;
-    const idx = Number(rmBtn.dataset.idx);
-    if (type === 'experience') {
-      state.resume.experience.splice(idx, 1);
-      renderRepeatableList('experience', state.resume.experience);
-    } else if (type === 'education') {
-      state.resume.education.splice(idx, 1);
-      renderRepeatableList('education', state.resume.education);
-    } else {
-      state.resume.projects.splice(idx, 1);
-      renderRepeatableList('project', state.resume.projects);
+    if (rmBtn) {
+      const type = rmBtn.dataset.remove;
+      const arr = map[type];
+      if (arr) {
+        arr.splice(Number(rmBtn.dataset.idx), 1);
+        renderRepeatableList(type, arr);
+        updateAtsMeter();
+        saveState();
+        renderPreview();
+      }
     }
-    saveState();
-    renderPreview();
   });
 
   emojiChips.addEventListener('click', async (e) => {
     const chip = e.target.closest('.emoji-chip');
     if (!chip) return;
-    const em = chip.textContent;
     try {
-      await navigator.clipboard.writeText(em);
-      showToast(`Copied ${em} to clipboard.`);
+      await navigator.clipboard.writeText(chip.textContent);
+      showToast(`Copied ${chip.textContent} to clipboard.`);
     } catch {
-      showToast(`Emoji: ${em}`);
+      showToast(`Emoji: ${chip.textContent}`);
     }
   });
 
   document.getElementById('btnSample').addEventListener('click', () => {
-    if (state.mode === 'resume') {
-      state.resume = structuredClone(SAMPLE_RESUME);
-    } else {
-      state.biodata = structuredClone(SAMPLE_BIODATA);
-    }
+    if (state.mode === 'resume') state.resume = structuredClone(SAMPLE_RESUME);
+    else if (state.mode === 'biodata') state.biodata = structuredClone(SAMPLE_BIODATA);
+    else state.cover = structuredClone(SAMPLE_COVER);
     syncFormsFromState();
     saveState();
     renderPreview();
@@ -1551,11 +2081,9 @@
   });
 
   document.getElementById('btnClear').addEventListener('click', () => {
-    if (state.mode === 'resume') {
-      state.resume = structuredClone(EMPTY_RESUME);
-    } else {
-      state.biodata = structuredClone(EMPTY_BIODATA);
-    }
+    if (state.mode === 'resume') state.resume = structuredClone(EMPTY_RESUME);
+    else if (state.mode === 'biodata') state.biodata = structuredClone(EMPTY_BIODATA);
+    else state.cover = structuredClone(EMPTY_COVER);
     syncFormsFromState();
     saveState();
     renderPreview();
@@ -1565,21 +2093,43 @@
   function applyZoom() {
     a4Wrapper.style.transform = `scale(${zoom})`;
     document.getElementById('zoomLabel').textContent = `${Math.round(zoom * 100)}%`;
+    updateStageDimensions();
+  }
+
+  function fitZoomToPane() {
+    if (!previewScroll) return;
+    const availW = previewScroll.clientWidth - 28;
+    const pageW = docPreview.offsetWidth || 794;
+    zoom = availW > 0 ? Math.min(1, Math.max(0.35, +(availW / pageW).toFixed(2))) : 1;
+    applyZoom();
   }
 
   document.getElementById('zoomIn').addEventListener('click', () => {
     zoom = Math.min(1.3, +(zoom + 0.1).toFixed(1));
     applyZoom();
   });
-
   document.getElementById('zoomOut').addEventListener('click', () => {
-    zoom = Math.max(0.5, +(zoom - 0.1).toFixed(1));
+    zoom = Math.max(0.35, +(zoom - 0.1).toFixed(1));
     applyZoom();
   });
+  document.getElementById('zoomFit').addEventListener('click', fitZoomToPane);
 
-  document.getElementById('zoomFit').addEventListener('click', () => {
-    zoom = 1;
-    applyZoom();
+  document.querySelectorAll('.mobile-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const view = tab.dataset.view;
+      document.querySelectorAll('.mobile-tab').forEach((t) => t.classList.toggle('active', t === tab));
+      if (workspaceEl) workspaceEl.dataset.mobileView = view;
+      if (view === 'preview') requestAnimationFrame(fitZoomToPane);
+    });
+  });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth <= 1180) fitZoomToPane();
+      else updateStageDimensions();
+    }, 120);
   });
 
   document.getElementById('btnExportJson').addEventListener('click', () => {
@@ -1605,7 +2155,7 @@
       try {
         const parsed = JSON.parse(reader.result);
         if (!parsed.resume || !parsed.biodata) throw new Error('Invalid profile');
-        state = parsed;
+        state = normalizeState(parsed);
         saveState();
         syncFormsFromState();
         switchMode(state.mode || 'resume');
@@ -1624,14 +2174,14 @@
 
   function init() {
     if (window.lucide) window.lucide.createIcons();
+    populateProfileSelect();
     syncFormsFromState();
     switchMode(state.mode);
-    applyZoom();
+    updateUndoRedoButtons();
+    if (window.innerWidth <= 1180) fitZoomToPane();
+    else applyZoom();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
